@@ -1,0 +1,60 @@
+"""Graphe chargé par LangGraph Studio (`uv run langgraph dev`), en mode rejeu.
+
+Vrai Gemini, mais boîte de réception du rejeu : rien n'est lu ni confirmé dans Pub/Sub, aucune
+fiche n'est écrite. Studio ne sait passer qu'un contexte JSON : `ContexteStudio` fabrique
+lui-même ses dépendances.
+Entrée : un paquet, par exemple `HistoriqueChat(...).paquet("BA-…")`.
+"""
+
+import httpx
+from pydantic import BaseModel, ConfigDict, PrivateAttr
+
+from agent_reclamation.config import Reglages
+from agent_reclamation.contexte import Contexte
+from agent_reclamation.evaluation.cli import BACK_OFFICE
+from agent_reclamation.evaluation.rejeu import BoiteRejeu
+from agent_reclamation.gemini import clients
+from agent_reclamation.graphe import construire_graphe
+
+_reglages = Reglages.depuis_environnement()
+
+
+class ContexteStudio(BaseModel):
+    """Contexte vu par Studio : un objet JSON vide (ce qu'il y ajoute, `thread_id`…, est ignoré),
+    qui fabrique les vraies dépendances et les expose comme `Contexte`."""
+
+    model_config = ConfigDict(extra="ignore")
+    _contexte: Contexte = PrivateAttr(default_factory=lambda: contexte_rejeu())
+
+    @property
+    def boite(self):
+        return self._contexte.boite
+
+    @property
+    def analyseur(self):
+        return self._contexte.analyseur
+
+    @property
+    def modele_chat(self):
+        return self._contexte.modele_chat
+
+    @property
+    def nom_modele(self) -> str:
+        return self._contexte.nom_modele
+
+    @property
+    def max_tours(self) -> int:
+        return self._contexte.max_tours
+
+
+def contexte_rejeu() -> Contexte:
+    return Contexte(
+        boite=BoiteRejeu(httpx.Client(timeout=10), BACK_OFFICE),
+        analyseur=clients.analyseur(_reglages, _reglages.modele),
+        modele_chat=clients.modele_chat(_reglages, _reglages.modele),
+        nom_modele=_reglages.modele,
+        max_tours=_reglages.max_tours,
+    )
+
+
+reclamation = construire_graphe(context_schema=ContexteStudio)

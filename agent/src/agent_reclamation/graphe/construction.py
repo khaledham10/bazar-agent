@@ -1,0 +1,46 @@
+"""Plan du graphe d'une réclamation : seulement les nœuds et les arêtes.
+
+    router ─Send─► analyser_texte | audio | image | video | document   (parallèle, reducer)
+           ─► lire_commande ─► rediger_fiche ⇄ outils ─► enregistrer ─► confirmer
+
+Rien n'est confirmé avant l'enregistrement : une panne laisse les messages à Pub/Sub.
+"""
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.prebuilt import ToolNode
+
+from agent_reclamation.contexte import Contexte
+from agent_reclamation.graphe.aretes import apres_redaction, router_analyses
+from agent_reclamation.graphe.noeuds.analyser import NOEUD_PAR_TYPE, analyser
+from agent_reclamation.graphe.noeuds.confirmer import confirmer
+from agent_reclamation.graphe.noeuds.enregistrer import enregistrer
+from agent_reclamation.graphe.noeuds.lire_commande import lire_commande
+from agent_reclamation.graphe.noeuds.rediger_fiche import rediger_fiche
+from agent_reclamation.modeles import Entree, Etat
+from agent_reclamation.outils import OUTILS
+
+
+def construire_graphe(context_schema: type = Contexte):
+    graphe = StateGraph(Etat, context_schema=context_schema, input_schema=Entree)
+
+    for noeud in NOEUD_PAR_TYPE.values():
+        graphe.add_node(noeud, analyser)
+    graphe.add_node("lire_commande", lire_commande)
+    graphe.add_node("rediger_fiche", rediger_fiche)
+    graphe.add_node("outils", ToolNode(OUTILS))
+    graphe.add_node("enregistrer", enregistrer)
+    graphe.add_node("confirmer", confirmer)
+
+    graphe.add_conditional_edges(
+        START, router_analyses.router_analyses, router_analyses.DESTINATIONS
+    )
+    for noeud in NOEUD_PAR_TYPE.values():
+        graphe.add_edge(noeud, "lire_commande")
+    graphe.add_edge("lire_commande", "rediger_fiche")
+    graphe.add_conditional_edges(
+        "rediger_fiche", apres_redaction.apres_redaction, apres_redaction.DESTINATIONS
+    )
+    graphe.add_edge("outils", "rediger_fiche")
+    graphe.add_edge("enregistrer", "confirmer")
+    graphe.add_edge("confirmer", END)
+    return graphe.compile()

@@ -1,0 +1,10 @@
+{
+  "dependencies": ["./agent"],
+  "graphs": {
+    "reclamation": "./agent/src/agent_reclamation/studio.py:reclamation"
+  },
+  "env": {
+    "GOOGLE_CLOUD_PROJECT": "metal-calculus-508111-p8",
+    "LANGSMITH_TRACING": "false"
+  }
+}

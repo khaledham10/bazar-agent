@@ -1,0 +1,24 @@
+{
+ "commande": "BA-2026-000003",
+ "recus": [
+  {
+   "id": "test-1",
+   "type": "text",
+   "envoye_a": 1765620000000,
+   "texte": "salam, 3andi mochkil f la commande BA-2026-000003, t9t3o lia lflous jouj merrat",
+   "vocal": false,
+   "media": null,
+   "ack_ids": []
+  },
+  {
+   "id": "test-2",
+   "type": "text",
+   "envoye_a": 1765620060000,
+   "texte": "w zid, la commande BA-2026-000042 ta hiya ma wslatnich, bghit nfhm chno w9e3",
+   "vocal": false,
+   "media": null,
+   "ack_ids": []
+  }
+ ],
+ "analyses_existantes": []
+}

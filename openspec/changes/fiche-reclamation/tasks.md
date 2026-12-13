@@ -1,0 +1,30 @@
+# Tâches
+
+## 1. Socle du dépôt
+
+- [x] 1.1 Workspace uv `agent/`, ruff, pytest, README — `uv run pytest` vert
+- [ ] 1.2 CI GitHub : lint, format, tests, dépendances Agent Runtime à jour — CI verte
+
+## 2. Boîte de réception
+
+- [x] 2.1 `lire` : pull, prolongation, paquets par commande triés, fiche et analyses existantes — tests
+- [x] 2.2 `enregistrer_fiche`, `confirmer`, `relacher`, `lire_commande` (bazar-ecom) — tests
+
+## 3. Graphe
+
+- [x] 3.1 Modèles Pydantic : Analyse, Fiche, valeurs fermées — tests de validation
+- [x] 3.2 Nœuds d'analyse par type et router `Send`, reducer — tests Gemini simulé, parallèle
+- [x] 3.3 `rediger_fiche` ⇄ outils, limite de tours ; dédoublonnage — tests
+- [x] 3.4 Graphe complet, borne 4 min, ack après enregistrement, panne → non confirmé — tests
+- [x] 3.5 Classe Agent Runtime `query()` (+ `verifier`) et script de déploiement — appel réussi
+- [x] 3.6 Logs JSON par étape, avec `passage_id`, `traitement_id` et `commande` sur chaque ligne — test
+
+## 4. Infra et déploiement
+
+- [x] 4.1 Terraform : comptes, IAM, TTL `fiches`, bucket de staging (sans Scheduler) — plan relu, apply
+- [ ] 4.2 Déploiement de l'agent, appelable à la demande ; vocal darija + photo dans le chat, appel → fiche juste
+
+## 5. Mesure
+
+- [x] 5.1 `bazar-eval` : gabarit du corrigé, rejeu sans effet de bord, rapport — tests
+- [ ] 5.2 Jeu de 24 réclamations (utilisateur), rapport Flash vs Pro versionné — seuils lus
