@@ -1,9 +1,9 @@
 """Graphe chargé par LangGraph Studio (`uv run langgraph dev`), en mode rejeu.
 
-Vrai Gemini, mais boîte de réception du rejeu : rien n'est lu ni confirmé dans Pub/Sub, aucune
+Vrai Gemini, mais réclamations du rejeu : rien n'est lu ni confirmé dans Pub/Sub, aucune
 fiche n'est écrite. Studio ne sait passer qu'un contexte JSON : `ContexteStudio` fabrique
 lui-même ses dépendances.
-Entrée : un paquet, par exemple `HistoriqueChat(...).paquet("BA-…")`.
+Entrée : `{"reclamation": …}`, par exemple `eval/exemples/reclamation-autre-commande.json`.
 """
 
 import httpx
@@ -12,9 +12,9 @@ from pydantic import BaseModel, ConfigDict, PrivateAttr
 from agent_reclamation.config import Reglages
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.evaluation.cli import BACK_OFFICE
-from agent_reclamation.evaluation.rejeu import BoiteRejeu
-from agent_reclamation.gemini import clients
-from agent_reclamation.graphe import construire_graphe
+from agent_reclamation.evaluation.rejeu import ReclamationsRejeu
+from agent_reclamation.graphe.construction import construire_graphe
+from agent_reclamation.llm import clients
 
 _reglages = Reglages.depuis_environnement()
 
@@ -27,8 +27,8 @@ class ContexteStudio(BaseModel):
     _contexte: Contexte = PrivateAttr(default_factory=lambda: contexte_rejeu())
 
     @property
-    def boite(self):
-        return self._contexte.boite
+    def reclamations(self):
+        return self._contexte.reclamations
 
     @property
     def analyseur(self):
@@ -49,7 +49,7 @@ class ContexteStudio(BaseModel):
 
 def contexte_rejeu() -> Contexte:
     return Contexte(
-        boite=BoiteRejeu(httpx.Client(timeout=10), BACK_OFFICE),
+        reclamations=ReclamationsRejeu(httpx.Client(timeout=10), BACK_OFFICE),
         analyseur=clients.analyseur(_reglages, _reglages.modele),
         modele_chat=clients.modele_chat(_reglages, _reglages.modele),
         nom_modele=_reglages.modele,

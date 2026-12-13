@@ -6,7 +6,7 @@ from statistics import mean
 from typing import Any
 
 from agent_reclamation.evaluation.rejeu import Execution
-from agent_reclamation.gemini.cout import en_euros
+from agent_reclamation.llm.cout import en_euros
 
 JsonObject = dict[str, Any]
 

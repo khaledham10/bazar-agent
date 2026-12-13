@@ -1,11 +1,12 @@
-"""Doublures en mémoire des ports de la boîte de réception."""
+"""Doublures en mémoire des ports de `ReclamationsGcp` (abonnement, fiches, back-office)."""
 
 import json
 from typing import Any
 
-from agent_reclamation.modeles.recu import Tire
-
-JsonObject = dict[str, Any]
+from agent_reclamation.acces.pubsub import Tire
+from agent_reclamation.modeles.analyse import Analyse
+from agent_reclamation.modeles.commande import CommandeInfo
+from agent_reclamation.modeles.fiche import Fiche
 
 
 def message_pubsub(
@@ -36,24 +37,24 @@ class AbonnementEnMemoire:
 
 class FichesEnMemoire:
     def __init__(self) -> None:
-        self.fiches: dict[str, JsonObject] = {}
-        self.par_commande: dict[str, dict[str, JsonObject]] = {}
+        self.fiches: dict[str, Fiche] = {}
+        self.par_commande: dict[str, dict[str, Analyse]] = {}
 
-    def analyses(self, commande: str) -> list[JsonObject]:
+    def analyses(self, commande: str) -> list[Analyse]:
         return list(self.par_commande.get(commande, {}).values())
 
-    def enregistrer(self, commande: str, fiche: JsonObject, analyses: list[JsonObject]) -> None:
+    def enregistrer(self, commande: str, fiche: Fiche, analyses: list[Analyse]) -> None:
         self.fiches[commande] = fiche
         stockees = self.par_commande.setdefault(commande, {})
-        stockees.update({analyse["message_id"]: analyse for analyse in analyses})
+        stockees.update({analyse.message_id: analyse for analyse in analyses})
 
 
 class BackOfficeEnMemoire:
-    def __init__(self, commandes: dict[str, JsonObject]) -> None:
-        self._commandes = commandes
+    def __init__(self, commandes: dict[str, CommandeInfo] | None = None) -> None:
+        self._commandes = commandes or {}
 
-    def commande(self, numero: str) -> JsonObject | None:
-        return self._commandes.get(numero)
+    def commande(self, numero: str) -> CommandeInfo:
+        return self._commandes.get(numero) or CommandeInfo.introuvable(numero)
 
 
 COMMANDE_MUNOZ = {

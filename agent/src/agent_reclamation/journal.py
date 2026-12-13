@@ -1,8 +1,7 @@
 """Logs JSON (lus par Cloud Logging), avec les identifiants du traitement sur chaque ligne.
 
-`passage_id` : un passage (un appel à l'agent). `traitement_id` : un traitement d'une
-réclamation (une même commande est retraitée à chaque nouveau message). `commande` : la
-réclamation.
+`passage_id` : un passage (un appel à l'agent). `commande` : la réclamation ; dans un passage,
+une commande n'est traitée qu'une fois. Le détail d'une réclamation est dans sa trace LangSmith.
 Portés par des `contextvars` : les tâches asyncio et les threads (`to_thread`) en héritent.
 """
 
@@ -15,7 +14,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 IDENTIFIANTS: dict[str, ContextVar[str | None]] = {
-    nom: ContextVar(nom, default=None) for nom in ("passage_id", "traitement_id", "commande")
+    nom: ContextVar(nom, default=None) for nom in ("passage_id", "commande")
 }
 
 
@@ -25,7 +24,7 @@ class FormatJson(logging.Formatter):
             "severity": record.levelname,
             "message": record.getMessage(),
             "logger": record.name,
-            **{nom: valeur for nom, var in IDENTIFIANTS.items() if (valeur := var.get())},
+            **identifiants_courants(),
             **getattr(record, "details", {}),
         }
         if record.exc_info:
@@ -57,3 +56,8 @@ def nouvel_id() -> str:
 def info(logger: logging.Logger, message: str, **details: object) -> None:
     """Une ligne avec des champs en plus (`statut`, `cout_usd`…), filtrables dans Cloud Logging."""
     logger.info(message, extra={"details": details})
+
+
+def identifiants_courants() -> dict[str, str]:
+    """Identifiants posés par `identifiants`, pour les relier à autre chose (trace LangSmith)."""
+    return {nom: valeur for nom, var in IDENTIFIANTS.items() if (valeur := var.get())}

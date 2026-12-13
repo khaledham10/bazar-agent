@@ -10,16 +10,16 @@ ni en traiter deux fois.
 | RG | Règle | Scénarios |
 |---|---|---|
 | RG-L1 | Un passage est déclenché à la demande, par un appel à l'agent ; aucun passage automatique. | Aucun message, Déclenchement manuel |
-| RG-L2 | Après 4 minutes, un passage ne prend plus de nouvelle réclamation ; le reste attend. | Passage long |
+| RG-L2 | Un passage traite les messages tant que la file en contient ; il n'a pas de durée limite. | File de plusieurs lots |
 | RG-L3 | Les messages sont regroupés par n° de commande, dans l'ordre d'envoi. | Vocal puis photo |
 | RG-L4 | Un message n'est confirmé qu'après l'enregistrement de la fiche de sa réclamation. | Panne au milieu d'un passage |
-| RG-L5 | Un message non confirmé est repris au passage suivant. | Panne au milieu d'un passage, Passage long |
+| RG-L5 | Un message non confirmé revient après son délai d'ack et est repris par un passage suivant. | Panne au milieu d'un passage |
 | RG-L6 | Un message déjà analysé est confirmé sans être réanalysé. | Message republié |
 
 ## ADDED Requirements
 
 ### Requirement: Passage à la demande
-L'agent SHALL passer quand on l'appelle et borner la durée d'un passage (RG-L1, RG-L2).
+L'agent SHALL passer quand on l'appelle et vider la file (RG-L1, RG-L2).
 
 #### Scenario: Déclenchement manuel
 - **WHEN** l'opérateur appelle l'agent alors que des messages attendent
@@ -29,9 +29,9 @@ L'agent SHALL passer quand on l'appelle et borner la durée d'un passage (RG-L1,
 - **WHEN** un passage ne trouve aucun nouveau message
 - **THEN** il se termine sans rien écrire
 
-#### Scenario: Passage long
-- **WHEN** des réclamations restent après 4 minutes de passage
-- **THEN** elles sont relâchées et traitées au passage suivant
+#### Scenario: File de plusieurs lots
+- **WHEN** plus de messages attendent qu'un tirage n'en ramène
+- **THEN** le passage tire de nouveau jusqu'à vider la file, puis renvoie le bilan de tout
 
 ### Requirement: Regroupement par réclamation
 Les nouveaux messages SHALL être traités par réclamation, dans l'ordre d'envoi (RG-L3).

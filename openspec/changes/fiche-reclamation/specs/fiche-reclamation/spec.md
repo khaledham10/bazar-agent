@@ -19,7 +19,7 @@ conseiller et réutilisable par les agents suivants.
 | RG-F8 | Demande : remboursement, remplacement, information, annulation, autre. | Le client se calme |
 | RG-F9 | Émotion : calme, inquiet, mécontent, en colère, détresse. Urgence : basse, normale, haute, avec sa raison. | Le client se calme |
 | RG-F10 | Langue : français, darija, arabe, mélange ; par message et dominante pour la fiche. | Vocal en darija |
-| RG-F11 | La fiche a un résumé en français et un résumé en darija en lettres arabes. | Réclamation en français |
+| RG-F11 | La fiche a un résumé en français et un résumé en darija algérienne, en lettres arabes. | Réclamation en français |
 | RG-F12 | Un média qui contredit le client est signalé dans les manques. | Photo sans dommage visible |
 | RG-F13 | Une fiche est supprimée 1 an après sa dernière mise à jour. | Fiche ancienne |
 | RG-F14 | Chaque analyse note l'émotion du message, ton de la voix compris pour un vocal ou une vidéo. | Vocal en colère |
@@ -62,11 +62,11 @@ Problème, demande, émotion, urgence et langue MUST prendre une valeur de leur 
 - **THEN** le problème est `autre` et le résumé décrit la plainte
 
 ### Requirement: Résumés bilingues
-La fiche SHALL être résumée en français et en darija (RG-F11).
+La fiche SHALL être résumée en français et en darija algérienne (RG-F11).
 
 #### Scenario: Réclamation en français
 - **WHEN** toute la réclamation est en français
-- **THEN** la fiche a aussi son résumé en darija, en lettres arabes
+- **THEN** la fiche a aussi son résumé en darija algérienne, en lettres arabes
 
 ### Requirement: Fiche tenue à jour
 La fiche SHALL refléter toute la réclamation, à chaque nouveau message, pendant 1 an (RG-F5, RG-F13).

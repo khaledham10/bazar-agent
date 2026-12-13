@@ -19,3 +19,15 @@ variable "media_bucket" {
   type        = string
   default     = "metal-calculus-508111-p8-chat-media"
 }
+
+variable "service_name" {
+  description = "Nom du service Cloud Run et du dépôt d'images."
+  type        = string
+  default     = "agent-reclamation"
+}
+
+variable "modele" {
+  description = "Modèle Gemini de l'agent."
+  type        = string
+  default     = "gemini-2.5-flash"
+}

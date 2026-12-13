@@ -12,8 +12,6 @@ class Reglages:
     abonnement: str = "sub_chat"
     back_office_url: str = "https://bazar-ecom-418465047217.europe-west1.run.app"
     max_tours: int = 3
-    duree_max_secondes: float = 240.0
-    concurrence: int = 4
 
     @property
     def chemin_abonnement(self) -> str:
@@ -22,8 +20,7 @@ class Reglages:
     @classmethod
     def depuis_environnement(cls) -> "Reglages":
         return cls(
-            # Sur Agent Runtime, GOOGLE_CLOUD_PROJECT peut être le numéro du projet : on préfère
-            # l'identifiant passé au déploiement.
+            # Cloud Run ne définit pas GOOGLE_CLOUD_PROJECT : Terraform passe AGENT_PROJET.
             project_id=os.environ.get("AGENT_PROJET") or os.environ["GOOGLE_CLOUD_PROJECT"],
             location=os.environ.get("AGENT_LOCATION", cls.location),
             modele=os.environ.get("AGENT_MODELE", cls.modele),

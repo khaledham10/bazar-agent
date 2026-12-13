@@ -15,9 +15,9 @@
 - [x] 3.1 Modèles Pydantic : Analyse, Fiche, valeurs fermées — tests de validation
 - [x] 3.2 Nœuds d'analyse par type et router `Send`, reducer — tests Gemini simulé, parallèle
 - [x] 3.3 `rediger_fiche` ⇄ outils, limite de tours ; dédoublonnage — tests
-- [x] 3.4 Graphe complet, borne 4 min, ack après enregistrement, panne → non confirmé — tests
+- [x] 3.4 Graphe complet, ack après enregistrement, panne → non confirmé — tests
 - [x] 3.5 Classe Agent Runtime `query()` (+ `verifier`) et script de déploiement — appel réussi
-- [x] 3.6 Logs JSON par étape, avec `passage_id`, `traitement_id` et `commande` sur chaque ligne — test
+- [x] 3.6 Logs JSON par étape, avec `passage_id` et `commande` sur chaque ligne — test
 
 ## 4. Infra et déploiement
 

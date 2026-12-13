@@ -2,16 +2,18 @@
 
 import time
 from dataclasses import dataclass
-from typing import Any
 
 import httpx
 from google.cloud import firestore
 
-from agent_reclamation.boite.service import resumer_commande
+from agent_reclamation.acces.back_office import BackOfficeHttp
 from agent_reclamation.contexte import Contexte
-from agent_reclamation.modeles import etat_initial
-
-JsonObject = dict[str, Any]
+from agent_reclamation.modeles.analyse import Analyse
+from agent_reclamation.modeles.commande import CommandeInfo
+from agent_reclamation.modeles.etat import Entree
+from agent_reclamation.modeles.fiche import Fiche
+from agent_reclamation.modeles.reclamation import Media, Message, Reclamation
+from agent_reclamation.typage import JsonObject
 
 CLAIMS = "claims"
 MESSAGES = "messages"
@@ -26,60 +28,46 @@ class HistoriqueChat:
     def commandes(self) -> list[str]:
         return [document.id for document in self._claims.stream()]
 
-    def paquet(self, commande: str) -> JsonObject:
+    def reclamation(self, commande: str) -> Reclamation:
         documents = self._claims.document(commande).collection(MESSAGES).stream()
         messages = [(d.id, d.to_dict() or {}) for d in documents]
-        acceptes = [(i, m) for i, m in messages if m.get("is_accepted")]
-        acceptes.sort(key=lambda item: item[1]["sent_at"])
-        return {
-            "commande": commande,
-            "recus": [recu(message_id, message) for message_id, message in acceptes],
-            "analyses_existantes": [],
-        }
+        acceptes = [message_du_chat(i, m) for i, m in messages if m.get("is_accepted")]
+        return Reclamation(commande=commande, messages=sorted(acceptes, key=lambda m: m.envoye_a))
 
 
-def recu(message_id: str, message: JsonObject) -> JsonObject:
-    contenu = message["content"]
+def message_du_chat(message_id: str, document: JsonObject) -> Message:
+    contenu = document["content"]
     media = None
-    if message.get("gcs_uri"):
-        media = {"gcs_uri": message["gcs_uri"], "mime_type": message["mime_type"]}
-    return {
-        "id": message_id,
-        "type": contenu["type"],
-        "envoye_a": message["sent_at"],
-        "texte": contenu.get("text"),
-        "vocal": bool(contenu.get("voice", False)),
-        "media": media,
-        "ack_ids": [],
-    }
+    if document.get("gcs_uri"):
+        media = Media(gcs_uri=document["gcs_uri"], mime_type=document["mime_type"])
+    return Message(
+        id=message_id,
+        type=contenu["type"],
+        envoye_a=document["sent_at"],
+        texte=contenu.get("text"),
+        vocal=bool(contenu.get("voice", False)),
+        media=media,
+    )
 
 
-class BoiteRejeu:
-    """Boîte de réception du rejeu : rien n'est lu, confirmé ni écrit ailleurs qu'en mémoire."""
+class ReclamationsRejeu:
+    """Rien n'est lu, confirmé ni écrit ailleurs qu'en mémoire ; le back-office est lu (HTTP)."""
 
     def __init__(self, client_http: httpx.Client, url_back_office: str) -> None:
-        self._http = client_http
-        self._url = url_back_office.rstrip("/")
-        self.fiches: dict[str, JsonObject] = {}
+        self._back_office = BackOfficeHttp(client_http, url_back_office)
+        self.fiches: dict[str, Fiche] = {}
 
-    async def lire(self) -> list[JsonObject]:
+    async def en_attente(self) -> list[Reclamation]:
         return []
 
-    async def enregistrer_fiche(self, commande: str, fiche: JsonObject, _: list) -> None:
+    async def enregistrer(self, commande: str, fiche: Fiche, analyses: list[Analyse]) -> None:
         self.fiches[commande] = fiche
 
     async def confirmer(self, ack_ids: list[str]) -> None:
         return None
 
-    async def relacher(self, ack_ids: list[str]) -> None:
-        return None
-
-    async def lire_commande(self, numero: str) -> JsonObject:
-        reponse = self._http.get(f"{self._url}/orders/{numero}")
-        commande = None if reponse.status_code == httpx.codes.NOT_FOUND else reponse.json()
-        if commande is not None:
-            reponse.raise_for_status()
-        return resumer_commande(numero, commande)
+    async def commande(self, numero: str) -> CommandeInfo:
+        return self._back_office.commande(numero)
 
 
 @dataclass(frozen=True)
@@ -95,14 +83,14 @@ class Execution:
         return vars(self)
 
 
-async def rejouer(graphe, contexte: Contexte, paquet: JsonObject) -> Execution:
+async def rejouer(graphe, contexte: Contexte, reclamation: Reclamation) -> Execution:
     modele = contexte.nom_modele
     debut = time.monotonic()
     try:
-        fin = await graphe.ainvoke(etat_initial(paquet), context=contexte)
+        fin = await graphe.ainvoke(Entree(reclamation=reclamation), context=contexte)
     except Exception as error:  # le rapport compte l'échec, le rejeu continue
-        return Execution(
-            paquet["commande"], modele, None, 0.0, time.monotonic() - debut, str(error)
-        )
+        duree = time.monotonic() - debut
+        return Execution(reclamation.commande, modele, None, 0.0, duree, str(error))
     fiche = fin["fiche"].model_dump(mode="json") if "fiche" in fin else None
-    return Execution(paquet["commande"], modele, fiche, fin["cout_usd"], time.monotonic() - debut)
+    duree = time.monotonic() - debut
+    return Execution(reclamation.commande, modele, fiche, fin["cout_usd"], duree)

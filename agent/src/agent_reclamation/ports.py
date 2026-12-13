@@ -1,27 +1,24 @@
 """Ce dont le graphe a besoin, sans dire comment (GCP, Gemini, mémoire pour les tests)."""
 
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Protocol
 
-from agent_reclamation.modeles import Analyse
+from agent_reclamation.modeles.analyse import Analyse
+from agent_reclamation.modeles.commande import CommandeInfo
+from agent_reclamation.modeles.fiche import Fiche
+from agent_reclamation.modeles.reclamation import Message, Reclamation
 
-JsonObject = dict[str, Any]
 
-
-class BoiteReception(Protocol):
-    async def lire(self) -> list[JsonObject]:
-        """Paquets : commande, recus, analyses_existantes."""
+class Reclamations(Protocol):
+    async def en_attente(self) -> list[Reclamation]:
+        """Le prochain lot ; vide quand la file l'est."""
         ...
 
-    async def enregistrer_fiche(
-        self, commande: str, fiche: JsonObject, analyses: list[JsonObject]
-    ) -> None: ...
+    async def enregistrer(self, commande: str, fiche: Fiche, analyses: list[Analyse]) -> None: ...
 
     async def confirmer(self, ack_ids: list[str]) -> None: ...
 
-    async def relacher(self, ack_ids: list[str]) -> None: ...
-
-    async def lire_commande(self, numero: str) -> JsonObject: ...
+    async def commande(self, numero: str) -> CommandeInfo: ...
 
 
 @dataclass(frozen=True)
@@ -31,6 +28,6 @@ class AnalyseCoutee:
 
 
 class Analyseur(Protocol):
-    async def analyser(self, recu: JsonObject, question: str | None = None) -> AnalyseCoutee:
-        """Analyse d'un message reçu ; `question` oriente une ré-analyse."""
+    async def analyser(self, message: Message, question: str | None = None) -> AnalyseCoutee:
+        """Analyse d'un message ; `question` oriente une ré-analyse."""
         ...

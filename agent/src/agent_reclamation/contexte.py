@@ -5,12 +5,12 @@ from dataclasses import dataclass
 
 from langchain_core.language_models import BaseChatModel
 
-from agent_reclamation.ports import Analyseur, BoiteReception
+from agent_reclamation.ports import Analyseur, Reclamations
 
 
 @dataclass(frozen=True)
 class Contexte:
-    boite: BoiteReception
+    reclamations: Reclamations
     analyseur: Analyseur
     modele_chat: BaseChatModel
     nom_modele: str

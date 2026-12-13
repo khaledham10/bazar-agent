@@ -21,7 +21,7 @@ class FicheModele(BaseModel):
     raison_urgence: str = Field(description="Pourquoi cette urgence, une phrase.")
     resume_fr: str = Field(description="Résumé de la réclamation en français, 2 à 4 phrases.")
     resume_darija: str = Field(
-        description="Le même résumé en darija marocaine parlée, en lettres arabes (pas de fusha)."
+        description="Le même résumé en darija algérienne parlée, en lettres arabes (pas de fusha)."
     )
     preuves: list[Preuve] = Field(default_factory=list)
     autre_commande: str | None = Field(

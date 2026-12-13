@@ -33,8 +33,8 @@ Un seul graphe, une réclamation par exécution, état `Etat` : router `Send` pa
 `analyses` → `lire_commande` → `rediger_fiche` ⇄ `outils` → `enregistrer` → `confirmer` → END.
 
 Autour du graphe, `query()` en Python : `lire` les paquets, puis une exécution du graphe par
-paquet (4 à la fois, `asyncio`) ; après 4 min, les paquets non commencés sont relâchés ; un
-graphe en échec relâche son paquet. Bilan renvoyé : statut et coût par réclamation.
+réclamation (4 à la fois, `asyncio`), lot après lot tant que la file n'est pas vide ; une
+réclamation en échec n'est pas confirmée et revient après son délai d'ack. Bilan renvoyé : statut et coût par réclamation.
 
 ## Décisions
 
@@ -43,7 +43,7 @@ graphe en échec relâche son paquet. Bilan renvoyé : statut et coût par récl
   à la demande de l'utilisateur ; réactivable sans changer l'agent), adaptateur Cloud Run.
   Deux appels simultanés ne traitent pas deux fois un message : le délai d'ack est prolongé à 600 s.
   `verifier` répond sans rien lire ni écrire, pour tester un déploiement.
-- **Le graphe décrit une réclamation ; l'ordonnancement (lecture, parallélisme, borne de 4 min)
+- **Le graphe décrit une réclamation ; l'ordonnancement (lecture, parallélisme)
   est du Python autour.** Écartés : graphe de passage avec sous-graphe (deux états à suivre),
   état unique avec toutes les réclamations (dictionnaires par commande partout).
 - **Accès directs depuis l'agent, derrière un port `BoiteReception`** : Pub/Sub, `fiches`,
@@ -60,7 +60,7 @@ graphe en échec relâche son paquet. Bilan renvoyé : statut et coût par récl
   passé à `ainvoke(..., context=...)`, lu par `runtime.context` ou `get_runtime`). Écarté :
   nœuds en fonctions imbriquées dans la construction du graphe (tout dans un fichier).
 - **Logs JSON sur la sortie standard** (lus par Cloud Logging) : une ligne par étape, chacune
-  avec `passage_id`, `traitement_id` (un traitement d'une réclamation) et `commande`, portés par
+  avec `passage_id` et `commande`, portés par
   des `contextvars`. Écarté pour l'instant : traces Cloud Trace.
 - **Modèle par variable d'environnement**, Flash par défaut ; coût = jetons × tarif en constantes.
 - **Évaluation locale `bazar-eval`** : lit `claims` + GCS, exécute le même graphe avec des
@@ -69,7 +69,6 @@ graphe en échec relâche son paquet. Bilan renvoyé : statut et coût par récl
 ## Risques
 
 - [Darija mal comprise par Gemini 2.5] → mesurée ; consignes et exemples ajustés, chiffres à l'appui.
-- [Vidéo longue : passage > 4 min] → borne vérifiée avant chaque paquet ; analyse vidéo plafonnée.
 - [Compte de l'agent trop large] → droits limités à `sub_chat`, Firestore et lecture des médias.
 
 ## Questions ouvertes

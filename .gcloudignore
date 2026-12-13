@@ -1,0 +1,3 @@
+# Contexte envoyé à Cloud Build : mêmes exclusions que .dockerignore.
+#!include:.dockerignore
+.gcloudignore

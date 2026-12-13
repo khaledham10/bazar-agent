@@ -4,7 +4,7 @@ from google import genai
 from langchain_google_vertexai import ChatVertexAI
 
 from agent_reclamation.config import Reglages
-from agent_reclamation.gemini.analyseur import GeminiAnalyseur
+from agent_reclamation.llm.analyseur import GeminiAnalyseur
 
 DELAI_MODELE_SECONDES = 120
 

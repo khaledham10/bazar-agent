@@ -1,71 +1,76 @@
-"""Un passage (déclenché par un appel à l'agent) : du Python autour du graphe.
+"""Un passage, déclenché par `POST /passages` : du Python autour du graphe.
 
-Lit les paquets, puis lance le graphe une fois par réclamation, `concurrence` à la fois. Après
-`duree_max_secondes`, les réclamations pas encore commencées sont relâchées pour le passage
-suivant ; une réclamation en échec est relâchée sans bloquer les autres.
+Tant que la file contient des messages : lire un lot de réclamations, lancer le graphe une fois
+par réclamation (4 à la fois). Une réclamation en échec n'est pas confirmée : ses messages
+reviennent après leur délai d'ack, pour un passage suivant.
 """
 
 import asyncio
 import logging
 import time
-from collections.abc import Callable
-from dataclasses import dataclass
-from typing import Any
+
+from langchain_core.runnables import RunnableConfig
 
 from agent_reclamation import journal
 from agent_reclamation.contexte import Contexte
-from agent_reclamation.graphe import construire_graphe
-from agent_reclamation.graphe.noeuds.confirmer import ack_ids
-from agent_reclamation.modeles import etat_initial
+from agent_reclamation.graphe.construction import construire_graphe
+from agent_reclamation.modeles.bilan import Bilan, ResultatReclamation, Statut
+from agent_reclamation.modeles.etat import Entree
+from agent_reclamation.modeles.reclamation import Reclamation
 
 logger = logging.getLogger(__name__)
 
-JsonObject = dict[str, Any]
+CONCURRENCE = 4
+"""Réclamations traitées en même temps, pour ne pas saturer Gemini."""
 
 
-@dataclass(frozen=True)
-class Cadence:
-    horloge: Callable[[], float] = time.monotonic
-    duree_max_secondes: float = 240.0
-    concurrence: int = 4
+async def passage(contexte: Contexte) -> Bilan:
+    return await Passage(contexte).lancer()
 
 
-async def passage(contexte: Contexte, cadence: Cadence = Cadence()) -> JsonObject:
-    """Renvoie le bilan : statut et coût de chaque réclamation."""
-    with journal.identifiants(passage_id=journal.nouvel_id()):
-        debut = cadence.horloge()
-        paquets = await contexte.boite.lire()
-        journal.info(logger, "passage commencé", reclamations=len(paquets))
-        graphe = construire_graphe()
-        places = asyncio.Semaphore(cadence.concurrence)
+class Passage:
+    def __init__(self, contexte: Contexte) -> None:
+        self._contexte = contexte
+        self._graphe = construire_graphe()
+        self._places = asyncio.Semaphore(CONCURRENCE)
 
-        async def traiter(paquet: JsonObject) -> JsonObject:
-            ids = {"traitement_id": journal.nouvel_id(), "commande": paquet["commande"]}
-            with journal.identifiants(**ids):
-                async with places:
-                    if cadence.horloge() - debut > cadence.duree_max_secondes:
-                        await contexte.boite.relacher(ack_ids(paquet))
-                        journal.info(logger, "réclamation reportée au passage suivant")
-                        return resultat(paquet, "reporte")
-                    return await traiter_reclamation(graphe, contexte, paquet)
+    async def lancer(self) -> Bilan:
+        with journal.identifiants(passage_id=journal.nouvel_id()):
+            debut = time.monotonic()
+            resultats: list[ResultatReclamation] = []
+            while reclamations := await self._contexte.reclamations.en_attente():
+                journal.info(logger, "lot lu", reclamations=len(reclamations))
+                resultats += await asyncio.gather(*(self._traiter(r) for r in reclamations))
+            duree = round(time.monotonic() - debut, 1)
+            journal.info(logger, "passage terminé", reclamations=len(resultats), duree_s=duree)
+            return Bilan(reclamations=resultats)
 
-        bilan = list(await asyncio.gather(*(traiter(p) for p in paquets)))
-        journal.info(logger, "passage terminé", duree_s=round(cadence.horloge() - debut, 1))
-        return {"reclamations": bilan}
+    async def _traiter(self, reclamation: Reclamation) -> ResultatReclamation:
+        with journal.identifiants(commande=reclamation.commande):
+            async with self._places:
+                return await self._executer(reclamation)
+
+    async def _executer(self, reclamation: Reclamation) -> ResultatReclamation:
+        journal.info(logger, "réclamation commencée", messages=len(reclamation.messages))
+        try:
+            fin = await self._graphe.ainvoke(
+                Entree(reclamation=reclamation), config=trace(reclamation), context=self._contexte
+            )
+        except Exception as error:  # une réclamation en échec ne doit pas bloquer les autres
+            logger.exception("réclamation en échec, messages non confirmés")
+            return ResultatReclamation(
+                commande=reclamation.commande, statut=Statut.ECHEC, erreur=str(error)
+            )
+        statut = Statut.TRAITE if "fiche" in fin else Statut.DOUBLON
+        cout = fin["cout_usd"]
+        journal.info(logger, "réclamation terminée", statut=statut, cout_usd=round(cout, 5))
+        return ResultatReclamation(commande=reclamation.commande, statut=statut, cout_usd=cout)
 
 
-async def traiter_reclamation(graphe, contexte: Contexte, paquet: JsonObject) -> JsonObject:
-    journal.info(logger, "réclamation commencée", messages=len(paquet["recus"]))
-    try:
-        fin = await graphe.ainvoke(etat_initial(paquet), context=contexte)
-    except Exception as error:  # une réclamation en échec ne doit pas bloquer les autres
-        logger.exception("réclamation en échec, messages relâchés")
-        await contexte.boite.relacher(ack_ids(paquet))
-        return resultat(paquet, "echec", erreur=str(error))
-    statut = "traite" if "fiche" in fin else "doublon"
-    journal.info(logger, "réclamation terminée", statut=statut, cout_usd=round(fin["cout_usd"], 5))
-    return resultat(paquet, statut, cout_usd=fin["cout_usd"])
-
-
-def resultat(paquet: JsonObject, statut: str, **details: Any) -> JsonObject:
-    return {"commande": paquet["commande"], "statut": statut, **details}
+def trace(reclamation: Reclamation) -> RunnableConfig:
+    """Nom et métadonnées de la trace LangSmith : les mêmes identifiants que les journaux."""
+    return {
+        "run_name": f"reclamation {reclamation.commande}",
+        "tags": [reclamation.commande],
+        "metadata": journal.identifiants_courants(),
+    }

@@ -6,5 +6,6 @@ CONTEXTE = (
     "marocain ou algérien, en lettres arabes ou latines) ou en arabe littéraire, souvent en "
     "mélangeant. Mots de darija fréquents : mhrres / مهرس = cassé, ma wslatnich / ما وصلاتنيش = "
     "je ne l'ai pas reçue, flousi / فلوسي = mon argent, bghit / بغيت = je veux, "
-    "jouj merrat / جوج مرات = deux fois."
+    "jouj merrat / جوج مرات = deux fois. En algérien : mkesser / مكسّر = cassé, drahmi / "
+    "دراهمي = mon argent, rani hab / راني حاب = je veux, zouj khatrat / زوج خطرات = deux fois."
 )

@@ -4,7 +4,7 @@ data "google_project" "current" {}
 
 resource "google_service_account" "agent" {
   account_id   = "agent-reclamation"
-  display_name = "Agent de réclamation (Agent Runtime)"
+  display_name = "Agent de réclamation (Cloud Run)"
 }
 
 # --- Agent : Gemini, médias, journaux --------------------------------------------------
@@ -30,20 +30,6 @@ resource "google_storage_bucket_iam_member" "media_readers" {
   bucket = var.media_bucket
   role   = "roles/storage.objectViewer"
   member = each.value
-}
-
-# Paquets de l'agent envoyés à Agent Runtime au déploiement.
-resource "google_storage_bucket" "staging" {
-  name                        = "${var.project_id}-agent-staging"
-  location                    = var.region
-  uniform_bucket_level_access = true
-  public_access_prevention    = "enforced"
-}
-
-resource "google_storage_bucket_iam_member" "agent_staging" {
-  bucket = google_storage_bucket.staging.name
-  role   = "roles/storage.objectViewer"
-  member = "serviceAccount:${google_service_account.agent.email}"
 }
 
 # --- Agent : messages du chat et fiches -------------------------------------------------
@@ -78,4 +64,118 @@ resource "google_firestore_field" "analyses_ttl" {
 
   ttl_config {}
   index_config {}
+}
+
+# --- Service Cloud Run privé ------------------------------------------------------------
+
+locals {
+  # Image de démarrage, à la création seulement : les vraies images sont déployées hors
+  # Terraform (docker push puis gcloud run deploy, voir README).
+  bootstrap_image = "us-docker.pkg.dev/cloudrun/container/hello"
+}
+
+# Compte gcloud qui lance `terraform apply` : seul opérateur autorisé à appeler l'agent.
+data "google_client_openid_userinfo" "operateur" {}
+
+resource "google_artifact_registry_repository" "images" {
+  location      = var.region
+  repository_id = var.service_name
+  format        = "DOCKER"
+  description   = "Images de l'agent de réclamation."
+}
+
+# Clé API LangSmith : le conteneur est créé ici, la valeur est saisie par l'utilisateur.
+resource "google_secret_manager_secret" "langsmith" {
+  secret_id = "langsmith-api-key"
+
+  replication {
+    user_managed {
+      replicas {
+        location = var.region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_iam_member" "agent_lit_langsmith" {
+  secret_id = google_secret_manager_secret.langsmith.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.agent.member
+}
+
+resource "google_cloud_run_v2_service" "agent" {
+  name                = var.service_name
+  location            = var.region
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  deletion_protection = false
+
+  template {
+    service_account = google_service_account.agent.email
+    # Un passage vide la file sans limite de temps : délai maximal de Cloud Run.
+    timeout                          = "3600s"
+    max_instance_request_concurrency = 1
+
+    scaling {
+      min_instance_count = 0
+      max_instance_count = 1
+    }
+
+    containers {
+      image = local.bootstrap_image
+
+      resources {
+        limits = {
+          cpu    = "1"
+          memory = "1Gi"
+        }
+        cpu_idle = true
+      }
+
+      env {
+        name  = "AGENT_PROJET"
+        value = var.project_id
+      }
+      env {
+        name  = "AGENT_MODELE"
+        value = var.modele
+      }
+      env {
+        name  = "LANGSMITH_TRACING"
+        value = "true"
+      }
+      env {
+        name  = "LANGSMITH_PROJECT"
+        value = "bazar-agent"
+      }
+      env {
+        name = "LANGSMITH_API_KEY"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.langsmith.secret_id
+            version = "latest"
+          }
+        }
+      }
+    }
+  }
+
+  # Image et marqueurs posés par gcloud run deploy : Terraform ne les remet pas en arrière.
+  lifecycle {
+    ignore_changes = [
+      template[0].containers[0].image,
+      client,
+      client_version,
+      # Échelle du service (pas de la révision) posée à 0 par gcloud run deploy.
+      scaling,
+    ]
+  }
+
+  depends_on = [google_secret_manager_secret_iam_member.agent_lit_langsmith]
+}
+
+resource "google_cloud_run_v2_service_iam_member" "operateur" {
+  location = google_cloud_run_v2_service.agent.location
+  name     = google_cloud_run_v2_service.agent.name
+  role     = "roles/run.invoker"
+  member   = "user:${data.google_client_openid_userinfo.operateur.email}"
 }

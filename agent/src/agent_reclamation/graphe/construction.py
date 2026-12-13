@@ -1,7 +1,8 @@
 """Plan du graphe d'une réclamation : seulement les nœuds et les arêtes.
 
-    router ─Send─► analyser_texte | audio | image | video | document   (parallèle, reducer)
-           ─► lire_commande ─► rediger_fiche ⇄ outils ─► enregistrer ─► confirmer
+    recevoir ─► router ─Send─► analyser_texte | audio | image | video | document
+             (parallèle, reducer)
+    ─► lire_commande ─► rediger_fiche ⇄ outils ─► enregistrer ─► confirmer
 
 Rien n'est confirmé avant l'enregistrement : une panne laisse les messages à Pub/Sub.
 """
@@ -15,14 +16,16 @@ from agent_reclamation.graphe.noeuds.analyser import NOEUD_PAR_TYPE, analyser
 from agent_reclamation.graphe.noeuds.confirmer import confirmer
 from agent_reclamation.graphe.noeuds.enregistrer import enregistrer
 from agent_reclamation.graphe.noeuds.lire_commande import lire_commande
+from agent_reclamation.graphe.noeuds.recevoir import recevoir
 from agent_reclamation.graphe.noeuds.rediger_fiche import rediger_fiche
-from agent_reclamation.modeles import Entree, Etat
-from agent_reclamation.outils import OUTILS
+from agent_reclamation.modeles.etat import Entree, Etat
+from agent_reclamation.outils.catalogue import OUTILS
 
 
 def construire_graphe(context_schema: type = Contexte):
     graphe = StateGraph(Etat, context_schema=context_schema, input_schema=Entree)
 
+    graphe.add_node("recevoir", recevoir)
     for noeud in NOEUD_PAR_TYPE.values():
         graphe.add_node(noeud, analyser)
     graphe.add_node("lire_commande", lire_commande)
@@ -31,8 +34,9 @@ def construire_graphe(context_schema: type = Contexte):
     graphe.add_node("enregistrer", enregistrer)
     graphe.add_node("confirmer", confirmer)
 
+    graphe.add_edge(START, "recevoir")
     graphe.add_conditional_edges(
-        START, router_analyses.router_analyses, router_analyses.DESTINATIONS
+        "recevoir", router_analyses.router_analyses, router_analyses.DESTINATIONS
     )
     for noeud in NOEUD_PAR_TYPE.values():
         graphe.add_edge(noeud, "lire_commande")

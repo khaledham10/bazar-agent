@@ -1,5 +1,6 @@
 from agent_reclamation.evaluation.mesure import mesurer, rapport_markdown
-from agent_reclamation.evaluation.rejeu import Execution, recu
+from agent_reclamation.evaluation.rejeu import Execution, message_du_chat
+from agent_reclamation.modeles.reclamation import Media, Message
 
 
 def fiche(probleme: str, client: str = "Alex Munoz") -> dict:
@@ -60,20 +61,18 @@ def test_echec_compte_faux_et_mauvais_client() -> None:
     assert bilan.echecs == 1
 
 
-def test_message_du_chat_devient_un_recu() -> None:
-    message = {
+def test_message_du_chat_devient_un_message() -> None:
+    document = {
         "sent_at": 5,
         "content": {"type": "audio", "text": None, "voice": True},
         "gcs_uri": "gs://b/c/m.webm",
         "mime_type": "audio/webm",
     }
 
-    assert recu("m", message) == {
-        "id": "m",
-        "type": "audio",
-        "envoye_a": 5,
-        "texte": None,
-        "vocal": True,
-        "media": {"gcs_uri": "gs://b/c/m.webm", "mime_type": "audio/webm"},
-        "ack_ids": [],
-    }
+    assert message_du_chat("m", document) == Message(
+        id="m",
+        type="audio",
+        envoye_a=5,
+        vocal=True,
+        media=Media(gcs_uri="gs://b/c/m.webm", mime_type="audio/webm"),
+    )

@@ -18,9 +18,10 @@ from google.cloud import firestore
 from agent_reclamation.config import Reglages
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.evaluation.mesure import CHAMPS, mesurer, rapport_markdown
-from agent_reclamation.evaluation.rejeu import BoiteRejeu, HistoriqueChat, rejouer
-from agent_reclamation.gemini import clients
-from agent_reclamation.graphe import construire_graphe
+from agent_reclamation.evaluation.rejeu import HistoriqueChat, ReclamationsRejeu, rejouer
+from agent_reclamation.graphe.construction import construire_graphe
+from agent_reclamation.llm import clients
+from agent_reclamation.modeles.reclamation import Reclamation
 
 DOSSIER = Path(os.environ.get("BAZAR_EVAL_DIR", "eval"))
 CORRIGE = DOSSIER / "corrige.yaml"
@@ -50,22 +51,22 @@ def main() -> None:
         asyncio.run(lancer_rejeu(reglages, arguments.modeles))
 
 
-async def produire(reglages: Reglages, modele: str, paquets: list[dict]):
-    boite = BoiteRejeu(httpx.Client(timeout=10), BACK_OFFICE)
+async def produire(reglages: Reglages, modele: str, reclamations: list[Reclamation]):
+    rejeu = ReclamationsRejeu(httpx.Client(timeout=10), BACK_OFFICE)
     graphe = construire_graphe()
-    contexte = contexte_rejeu(reglages, modele, boite)
+    contexte = contexte_rejeu(reglages, modele, rejeu)
     limite = asyncio.Semaphore(CONCURRENCE)
 
-    async def une(paquet: dict):
+    async def une(reclamation: Reclamation):
         async with limite:
-            return await rejouer(graphe, contexte, paquet)
+            return await rejouer(graphe, contexte, reclamation)
 
-    return await asyncio.gather(*(une(paquet) for paquet in paquets))
+    return await asyncio.gather(*(une(r) for r in reclamations))
 
 
-def contexte_rejeu(reglages: Reglages, modele: str, boite: BoiteRejeu) -> Contexte:
+def contexte_rejeu(reglages: Reglages, modele: str, rejeu: ReclamationsRejeu) -> Contexte:
     return Contexte(
-        boite=boite,
+        reclamations=rejeu,
         analyseur=clients.analyseur(reglages, modele),
         modele_chat=clients.modele_chat(reglages, modele),
         nom_modele=modele,
@@ -77,8 +78,8 @@ async def creer_gabarit(reglages: Reglages, reclamations: list[str], modele: str
     if CORRIGE.exists() and not ecraser:
         raise SystemExit(f"{CORRIGE} existe déjà : --ecraser pour le remplacer")
     historique = HistoriqueChat(firestore.Client(project=reglages.project_id))
-    paquets = [historique.paquet(c) for c in reclamations or historique.commandes()]
-    executions = await produire(reglages, modele, [p for p in paquets if p["recus"]])
+    lues = [historique.reclamation(c) for c in reclamations or historique.commandes()]
+    executions = await produire(reglages, modele, [r for r in lues if r.messages])
     entrees = [entree_gabarit(e) for e in executions]
     DOSSIER.mkdir(parents=True, exist_ok=True)
     entete = (
@@ -106,13 +107,13 @@ def entree_gabarit(execution) -> dict:
 async def lancer_rejeu(reglages: Reglages, modeles: list[str]) -> None:
     corrige = yaml.safe_load(CORRIGE.read_text(encoding="utf-8"))
     historique = HistoriqueChat(firestore.Client(project=reglages.project_id))
-    paquets = [historique.paquet(entree["commande"]) for entree in corrige]
+    lues = [historique.reclamation(entree["commande"]) for entree in corrige]
     jour = date.today().isoformat()
     sorties = DOSSIER / "rapports"
     sorties.mkdir(parents=True, exist_ok=True)
     bilans = []
     for modele in modeles:
-        executions = await produire(reglages, modele, paquets)
+        executions = await produire(reglages, modele, lues)
         fiches = sorties / f"{jour}-{modele}.json"
         fiches.write_text(
             json.dumps([e.to_json() for e in executions], ensure_ascii=False, indent=1)

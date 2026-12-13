@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field
 
-from agent_reclamation.modeles.valeurs import Emotion, Langue
+from agent_reclamation.modeles.valeurs import Emotion, Langue, TypeMessage
 
 
 class AnalyseModele(BaseModel):
@@ -29,7 +29,7 @@ class Analyse(AnalyseModele):
     """Analyse d'un message, rangée avec la réclamation."""
 
     message_id: str
-    type: str
+    type: TypeMessage
     envoye_a: int
     gcs_uri: str | None = None
     mime_type: str | None = None

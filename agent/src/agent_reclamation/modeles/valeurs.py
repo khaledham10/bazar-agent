@@ -1,6 +1,16 @@
-"""Valeurs fermées de l'analyse et de la fiche."""
+"""Valeurs fermées des messages, de l'analyse et de la fiche."""
 
 from enum import StrEnum
+
+
+class TypeMessage(StrEnum):
+    """Types publiés par le webhook du chat."""
+
+    TEXTE = "text"
+    AUDIO = "audio"
+    IMAGE = "image"
+    VIDEO = "video"
+    DOCUMENT = "document"
 
 
 class Langue(StrEnum):

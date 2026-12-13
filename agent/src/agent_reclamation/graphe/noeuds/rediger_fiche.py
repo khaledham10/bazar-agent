@@ -7,20 +7,22 @@ Le modèle est obligé d'appeler un outil (`tool_choice="any"`) : `lire_commande
 import json
 import logging
 from datetime import UTC, datetime
-from typing import Any
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
 from langgraph.runtime import Runtime
 
-from agent_reclamation import consignes, journal
+from agent_reclamation import journal
+from agent_reclamation.consignes.contexte import CONTEXTE
+from agent_reclamation.consignes.fiche import FICHE
 from agent_reclamation.contexte import Contexte
-from agent_reclamation.gemini.cout import cout_usd
-from agent_reclamation.modeles import Etat, FicheModele
-from agent_reclamation.outils import OUTILS
+from agent_reclamation.llm.cout import cout_usd
+from agent_reclamation.modeles.analyse import Analyse
+from agent_reclamation.modeles.etat import Etat
+from agent_reclamation.modeles.fiche import FicheModele
+from agent_reclamation.outils.catalogue import OUTILS
+from agent_reclamation.typage import JsonObject
 
 logger = logging.getLogger(__name__)
-
-JsonObject = dict[str, Any]
 
 FICHE_OUTIL = FicheModele.__name__
 
@@ -55,36 +57,42 @@ def appel_fiche(message: AnyMessage) -> JsonObject | None:
 
 def ouverture(etat: Etat) -> list[AnyMessage]:
     return [
-        SystemMessage(f"{consignes.CONTEXTE}\n\n{consignes.FICHE}"),
+        SystemMessage(f"{CONTEXTE}\n\n{FICHE}"),
         HumanMessage(json.dumps(dossier(etat), ensure_ascii=False, indent=1)),
     ]
 
 
 def dossier(etat: Etat) -> JsonObject:
     """Ce que le modèle lit : la commande et toutes les analyses, dans l'ordre d'envoi."""
-    paquet = etat["paquet"]
-    analyses = [*paquet["analyses_existantes"], *(a.model_dump() for a in etat["analyses"])]
-    analyses.sort(key=lambda analyse: analyse["envoye_a"])
+    reclamation = etat["reclamation"]
+    analyses = sorted(
+        [*reclamation.analyses_existantes, *etat["analyses"]], key=lambda a: a.envoye_a
+    )
+    info = etat.get("commande_info")
     return {
-        "commande": paquet["commande"],
-        "back_office": etat.get("commande_info"),
+        "commande": reclamation.commande,
+        "back_office": info.model_dump(mode="json") if info else None,
         "messages": [pour_lecture(analyse) for analyse in analyses],
     }
 
 
-def pour_lecture(analyse: JsonObject) -> JsonObject:
-    envoye = datetime.fromtimestamp(analyse["envoye_a"] / 1000, UTC).isoformat(timespec="minutes")
-    champs = (
-        "message_id",
-        "type",
-        "lisible",
-        "langue",
-        "emotion",
-        "compris",
-        "transcription",
-        "description",
+def pour_lecture(analyse: Analyse) -> JsonObject:
+    """Une analyse sans ce qui ne sert pas au modèle (coût, lien du média), date lisible."""
+    envoye = datetime.fromtimestamp(analyse.envoye_a / 1000, UTC).isoformat(timespec="minutes")
+    champs = analyse.model_dump(
+        mode="json",
+        include={
+            "message_id",
+            "type",
+            "lisible",
+            "langue",
+            "emotion",
+            "compris",
+            "transcription",
+            "description",
+        },
     )
-    return {"envoye_le": envoye, **{champ: analyse.get(champ) for champ in champs}}
+    return {"envoye_le": envoye, **champs}
 
 
 def cout_message(message: AnyMessage, nom_modele: str) -> float:

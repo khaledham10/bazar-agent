@@ -3,15 +3,21 @@ import io
 import json
 import logging
 
-from test_graphe import contexte
-
 from agent_reclamation import journal
-from agent_reclamation.passage import passage
+from agent_reclamation.passage import passage, trace
 
-from doubles_agent import AnalyseurSimule, BoiteEnMemoire, appel_fiche, modele, paquet, recu
+from doubles_agent import (
+    AnalyseurSimule,
+    ReclamationsEnMemoire,
+    appel_fiche,
+    contexte,
+    message,
+    modele,
+    reclamation,
+)
 
 
-def lignes_du_passage(boite, analyseur=None, chat=None) -> list[dict]:
+def lignes_du_passage(depot, analyseur=None, chat=None) -> list[dict]:
     tampon = io.StringIO()
     sortie = logging.StreamHandler(tampon)
     sortie.setFormatter(journal.FormatJson())
@@ -20,7 +26,7 @@ def lignes_du_passage(boite, analyseur=None, chat=None) -> list[dict]:
     racine.addHandler(sortie)
     racine.setLevel(logging.INFO)
     try:
-        asyncio.run(passage(contexte(boite, analyseur, chat)))
+        asyncio.run(passage(contexte(depot, analyseur, chat)))
     finally:
         racine.removeHandler(sortie)
         racine.setLevel(niveau)
@@ -28,26 +34,23 @@ def lignes_du_passage(boite, analyseur=None, chat=None) -> list[dict]:
 
 
 def test_chaque_ligne_d_une_reclamation_porte_ses_identifiants() -> None:
-    autre = paquet([recu("t", "text", 1)]) | {"commande": "BA-2026-000077"}
-    boite = BoiteEnMemoire([paquet([recu("v", "audio", 1)]), autre])
+    autre = reclamation([message("t", "text", 1)], commande="BA-2026-000077")
+    depot = ReclamationsEnMemoire([reclamation([message("v", "audio", 1)]), autre])
     chat = modele(appel_fiche(), appel_fiche())
 
-    lignes = lignes_du_passage(boite, chat=chat)
+    lignes = lignes_du_passage(depot, chat=chat)
 
     assert {ligne["passage_id"] for ligne in lignes} == {lignes[0]["passage_id"]}
-    par_commande: dict[str, set[str]] = {}
-    for ligne in lignes:
-        if "commande" in ligne:
-            par_commande.setdefault(ligne["commande"], set()).add(ligne["traitement_id"])
-    assert set(par_commande) == {"BA-2026-000003", "BA-2026-000077"}
-    assert all(len(ids) == 1 for ids in par_commande.values())
-    assert par_commande["BA-2026-000003"] != par_commande["BA-2026-000077"]
+    commandes = {ligne["commande"] for ligne in lignes if "commande" in ligne}
+    assert commandes == {"BA-2026-000003", "BA-2026-000077"}
+    termines = [ligne for ligne in lignes if ligne["message"] == "réclamation terminée"]
+    assert sorted(ligne["commande"] for ligne in termines) == sorted(commandes)
 
 
 def test_une_ligne_par_etape_dans_l_ordre() -> None:
-    boite = BoiteEnMemoire([paquet([recu("v", "audio", 1)])])
+    depot = ReclamationsEnMemoire([reclamation([message("v", "audio", 1)])])
 
-    lignes = lignes_du_passage(boite, AnalyseurSimule())
+    lignes = lignes_du_passage(depot, AnalyseurSimule())
 
     etapes = [ligne["message"] for ligne in lignes if ligne.get("commande")]
     assert etapes == [
@@ -62,3 +65,14 @@ def test_une_ligne_par_etape_dans_l_ordre() -> None:
     termine = next(ligne for ligne in lignes if ligne["message"] == "réclamation terminée")
     assert termine["statut"] == "traite"
     assert termine["severity"] == "INFO"
+
+
+def test_trace_langsmith_porte_les_identifiants_des_journaux() -> None:
+    with journal.identifiants(passage_id="p1", commande="BA-2026-000003"):
+        config = trace(reclamation([message("m", "text", 1)]))
+
+    assert config["run_name"] == "reclamation BA-2026-000003"
+    assert config["metadata"] == {
+        "passage_id": "p1",
+        "commande": "BA-2026-000003",
+    }
