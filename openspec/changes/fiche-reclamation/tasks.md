@@ -3,7 +3,7 @@
 ## 1. Socle du dépôt
 
 - [x] 1.1 Workspace uv `agent/`, ruff, pytest, README — `uv run pytest` vert
-- [ ] 1.2 CI GitHub : lint, format, tests, dépendances Agent Runtime à jour — CI verte
+- [x] 1.2 CI GitHub : lint, format, tests, dépendances Agent Runtime à jour — CI verte
 
 ## 2. Boîte de réception
 
