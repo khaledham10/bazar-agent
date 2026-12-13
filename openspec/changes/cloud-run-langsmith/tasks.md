@@ -21,4 +21,4 @@
 ## 4. Fin
 
 - [x] 4.1 Suppression de l'agent Agent Runtime et du bucket de staging — Terraform et console
-- [ ] 4.2 README, conception, architecture (`sync-architecture`) ; ligne LangSmith dans la politique de confidentialité (`bazar-atlas-legal`) — CI verte
+- [x] 4.2 README, conception, architecture (`sync-architecture`) ; ligne LangSmith dans la politique de confidentialité (`bazar-atlas-legal`) — CI verte
