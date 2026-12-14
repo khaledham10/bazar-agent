@@ -17,6 +17,8 @@ mode de déploiement que ses autres briques, et suivre l'agent en production dan
 - Refacto : une `Reclamation` typée (commande, messages, analyses existantes) remplace le
   « paquet » ; accès Pub/Sub, Firestore et back-office rangés dans `acces/` ; `gemini/` devient
   `llm/` ; `passage.py` lisible de haut en bas ; plus de `__init__.py` de réexport.
+- La rédaction de la fiche passe par l'agent natif de LangChain (`create_agent` +
+  `ToolStrategy(FicheModele)`) au lieu d'une boucle écrite à la main.
 
 ## Hors périmètre
 

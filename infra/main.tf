@@ -147,6 +147,11 @@ resource "google_cloud_run_v2_service" "agent" {
         name  = "LANGSMITH_PROJECT"
         value = "bazar-agent"
       }
+      # Clé de service (lsv2_sk) : elle doit connaître l'espace de travail où écrire.
+      env {
+        name  = "LANGSMITH_WORKSPACE_ID"
+        value = var.langsmith_workspace_id
+      }
       env {
         name = "LANGSMITH_API_KEY"
         value_source {

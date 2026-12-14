@@ -1,14 +1,14 @@
-"""Nœud `rediger_fiche` : le modèle lit toutes les analyses et rend la fiche, ou demande un outil.
-
-Le modèle est obligé d'appeler un outil (`tool_choice="any"`) : `lire_commande`,
-`reanalyser_media`, ou `FicheModele`, qui termine la boucle.
-"""
+"""Nœud `rediger_fiche` : un agent LangChain (`create_agent`) lit le dossier de la réclamation,
+appelle au besoin ses outils (`lire_commande`, `reanalyser_media`), puis rend la fiche au format
+`FicheModele` (`ToolStrategy`). Au-delà de `max_tours` appels au modèle : échec."""
 
 import json
 import logging
 from datetime import UTC, datetime
 
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langchain.agents import create_agent
+from langchain.agents.structured_output import ToolStrategy
+from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.runtime import Runtime
 
 from agent_reclamation import journal
@@ -17,49 +17,40 @@ from agent_reclamation.consignes.fiche import FICHE
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.llm.cout import cout_usd
 from agent_reclamation.modeles.analyse import Analyse
-from agent_reclamation.modeles.etat import Etat
+from agent_reclamation.modeles.etat import Etat, EtatRedaction
 from agent_reclamation.modeles.fiche import FicheModele
 from agent_reclamation.outils.catalogue import OUTILS
 from agent_reclamation.typage import JsonObject
 
 logger = logging.getLogger(__name__)
 
-FICHE_OUTIL = FicheModele.__name__
-
-
-class RedactionImpossibleError(RuntimeError):
-    """Le modèle n'a pas rendu de fiche dans le nombre de tours permis."""
-
 
 async def rediger_fiche(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
     contexte = runtime.context
-    tours = etat.get("tours", 0)
-    if tours >= contexte.max_tours:
-        raise RedactionImpossibleError(f"pas de fiche après {tours} tours")
-    modele = contexte.modele_chat.bind_tools([*OUTILS, FicheModele], tool_choice="any")
-    debut = [] if etat["messages"] else ouverture(etat)
-    reponse = await modele.ainvoke([*etat["messages"], *debut])
-    appels = [appel["name"] for appel in getattr(reponse, "tool_calls", [])]
-    journal.info(logger, "modèle interrogé", tour=tours + 1, appels=appels)
-    return {
-        "messages": [*debut, reponse],
-        "tours": tours + 1,
-        "cout_usd": cout_message(reponse, contexte.nom_modele),
-    }
-
-
-def appel_fiche(message: AnyMessage) -> JsonObject | None:
-    """Arguments de `FicheModele` si le modèle a rendu la fiche, sinon rien."""
-    if not isinstance(message, AIMessage):
-        return None
-    return next((c["args"] for c in message.tool_calls if c["name"] == FICHE_OUTIL), None)
-
-
-def ouverture(etat: Etat) -> list[AnyMessage]:
-    return [
-        SystemMessage(f"{CONTEXTE}\n\n{FICHE}"),
-        HumanMessage(json.dumps(dossier(etat), ensure_ascii=False, indent=1)),
-    ]
+    redacteur = create_agent(
+        contexte.modele_chat,
+        tools=OUTILS,
+        system_prompt=f"{CONTEXTE}\n\n{FICHE}",
+        response_format=ToolStrategy(FicheModele),
+        state_schema=EtatRedaction,
+        context_schema=Contexte,
+        name="redacteur",
+    )
+    fin = await redacteur.ainvoke(
+        {
+            "messages": [HumanMessage(json.dumps(dossier(etat), ensure_ascii=False, indent=1))],
+            "reclamation": etat["reclamation"],
+            "analyses": etat["analyses"],
+            "cout_usd": 0.0,
+        },
+        context=contexte,
+        # Un tour = le modèle puis ses outils ; +1 pour la fiche.
+        config={"recursion_limit": 2 * contexte.max_tours + 1},
+    )
+    reponses = [m for m in fin["messages"] if isinstance(m, AIMessage)]
+    cout = fin["cout_usd"] + sum(cout_message(m, contexte.nom_modele) for m in reponses)
+    journal.info(logger, "fiche rédigée", appels_modele=len(reponses), cout_usd=round(cout, 5))
+    return {"fiche_redigee": fin["structured_response"], "cout_usd": cout}
 
 
 def dossier(etat: Etat) -> JsonObject:
@@ -95,6 +86,6 @@ def pour_lecture(analyse: Analyse) -> JsonObject:
     return {"envoye_le": envoye, **champs}
 
 
-def cout_message(message: AnyMessage, nom_modele: str) -> float:
-    usage = getattr(message, "usage_metadata", None) or {}
+def cout_message(message: AIMessage, nom_modele: str) -> float:
+    usage = message.usage_metadata or {}
     return cout_usd(nom_modele, usage.get("input_tokens", 0), 0, usage.get("output_tokens", 0))

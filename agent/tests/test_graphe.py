@@ -110,10 +110,9 @@ async def test_outil_lire_commande_puis_fiche() -> None:
 
     fin = await graphe.ainvoke(entree, context=contexte(depot, chat=chat))
 
-    messages_outils = [m for m in fin["messages"] if m.type == "tool"]
-    assert "Alex Munoz" in messages_outils[0].content
-    assert fin["tours"] == 2
+    assert depot.commandes_lues == [COMMANDE, "BA-2026-000077"]
     assert fin["fiche"].probleme == "produit_abime"
+    assert fin["cout_usd"] > 0
 
 
 async def test_reanalyse_d_un_media_contradictoire() -> None:

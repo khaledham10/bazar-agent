@@ -102,6 +102,7 @@ class ReclamationsEnMemoire:
         self.analyses: dict[str, list[Analyse]] = {}
         self.confirmes: list[str] = []
         self.journal: list[str] = []
+        self.commandes_lues: list[str] = []
 
     async def en_attente(self) -> list[Reclamation]:
         """Un seul lot, puis la file est vide."""
@@ -118,6 +119,7 @@ class ReclamationsEnMemoire:
         self.confirmes.extend(ack_ids)
 
     async def commande(self, numero: str) -> CommandeInfo:
+        self.commandes_lues.append(numero)
         return self.commandes.get(numero) or CommandeInfo.introuvable(numero)
 
 

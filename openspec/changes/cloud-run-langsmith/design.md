@@ -61,6 +61,13 @@ sequenceDiagram
   - `passage.py` : une classe `Passage` lue de haut en bas, sans fonction imbriquée.
   - Aucun `__init__.py` de réexport : on importe depuis le module.
   Écarté : garder le dictionnaire « paquet » (schéma implicite, erreurs à l'exécution).
+- **Rédaction par `create_agent` (LangChain 1.x)** : `rediger_fiche` lance un agent natif avec
+  les outils `lire_commande`, `reanalyser_media` et `response_format=ToolStrategy(FicheModele)` ;
+  la fiche sort dans `structured_response`. L'agent voit la réclamation et les analyses dans son
+  propre état (`state_schema`) et ses dépendances par le même `Contexte`. Disparaissent : le nœud
+  `outils`, l'arête `apres_redaction`, `appel_fiche`, le compteur de tours (remplacé par une
+  limite d'étapes de l'agent). Le graphe devient `lire_commande ─► rediger_fiche ─► enregistrer`.
+  Écarté : boucle maison avec `FicheModele` en faux outil (réécrit ce que LangChain fournit).
 - **Code Agent Runtime retiré tout de suite** (`agent_runtime.py`, `deploiement.py`, extra
   `deploy`, `requirements-runtime.txt`, vérification CI) ; l'agent déployé reste jusqu'à la
   vérification de Cloud Run, puis il est supprimé avec son bucket.

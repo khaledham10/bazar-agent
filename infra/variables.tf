@@ -31,3 +31,9 @@ variable "modele" {
   type        = string
   default     = "gemini-2.5-flash"
 }
+
+variable "langsmith_workspace_id" {
+  description = "Espace de travail LangSmith des traces (« Workspace 1 »)."
+  type        = string
+  default     = "35bc8496-7cec-41ce-8ff0-7bea5dce8499"
+}

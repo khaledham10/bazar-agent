@@ -9,7 +9,7 @@ from langgraph.runtime import get_runtime
 from langgraph.types import Command
 
 from agent_reclamation.contexte import Contexte
-from agent_reclamation.modeles.etat import Etat
+from agent_reclamation.modeles.etat import EtatRedaction
 from agent_reclamation.modeles.reclamation import Media, Message
 
 
@@ -17,7 +17,7 @@ from agent_reclamation.modeles.reclamation import Media, Message
 async def reanalyser_media(
     message_id: str,
     question: str,
-    etat: Annotated[Etat, InjectedState],
+    etat: Annotated[EtatRedaction, InjectedState],
     tool_call_id: Annotated[str, InjectedToolCallId],
 ) -> Command:
     """Regarde de nouveau un média (photo, vidéo, vocal, document) pour répondre à une question
@@ -33,13 +33,13 @@ async def reanalyser_media(
     return Command(update={"messages": [retour], "cout_usd": cout})
 
 
-def message_du_media(etat: Etat, message_id: str) -> Message | None:
+def message_du_media(etat: EtatRedaction, message_id: str) -> Message | None:
     """Retrouve le média d'un message, de ce passage ou d'un passage précédent."""
     reclamation = etat["reclamation"]
     for message in reclamation.messages:
         if message.id == message_id and message.media:
             return message
-    for analyse in [*reclamation.analyses_existantes, *etat.get("analyses", [])]:
+    for analyse in [*reclamation.analyses_existantes, *etat["analyses"]]:
         if analyse.message_id == message_id and analyse.gcs_uri and analyse.mime_type:
             return Message(
                 id=message_id,

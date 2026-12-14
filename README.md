@@ -32,7 +32,7 @@ uv run ruff check . && uv run ruff format --check .
 |---|---|
 | `modeles/` | données typées : `Reclamation` (commande, messages, analyses existantes), `Message`, `Media`, `CommandeInfo`, analyse, fiche, bilan, état du graphe |
 | `graphe/` | `construction.py` (le plan : nœuds et arêtes), `noeuds/` (un fichier par nœud), `aretes/` (arêtes conditionnelles) |
-| `outils/` | outils de l'agent qui rédige la fiche : `lire_commande`, `reanalyser_media` |
+| `outils/` | outils de l'agent qui rédige la fiche (`create_agent`) : `lire_commande`, `reanalyser_media` |
 | `consignes/` | consignes données à Gemini |
 | `llm/` | Gemini : analyse des messages, modèle de chat, coût |
 | `acces/` | un fichier par système (`pubsub.py`, `firestore.py`, `back_office.py`) et `reclamations.py`, qui les assemble pour le graphe |
@@ -51,8 +51,8 @@ POST /passages ─► passage (Python) : tant que la file n'est pas vide, lire u
 
 graphe d'une réclamation :
    recevoir ─► router ─Send─► analyser_texte | audio | image | video | document   (parallèle, reducer)
-          ─► lire_commande ─► rediger_fiche ⇄ outils (lire_commande, reanalyser_media)
-          ─► enregistrer ─► confirmer
+          ─► lire_commande ─► rediger_fiche (agent create_agent : outils lire_commande,
+             reanalyser_media, puis fiche FicheModele) ─► enregistrer ─► confirmer
 ```
 
 - Rien n'est confirmé à Pub/Sub avant l'enregistrement de la fiche : en cas de panne, les

@@ -11,5 +11,6 @@ FICHE = (
     "« كيقول ... جوج مرات »). Cite comme "
     "preuves les messages qui apportent un fait. Si un média contredit le client, écris-le dans "
     "`manques`. Outils : `lire_commande` si le client cite une AUTRE commande ; "
-    "`reanalyser_media` si un média semble contredire ses dires. Termine en appelant `FicheModele`."
+    "`reanalyser_media` si un média semble contredire ses dires. Termine en rendant la fiche "
+    "(`FicheModele`)."
 )

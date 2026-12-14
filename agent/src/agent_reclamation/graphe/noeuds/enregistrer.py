@@ -6,9 +6,8 @@ from langgraph.runtime import Runtime
 
 from agent_reclamation import journal
 from agent_reclamation.contexte import Contexte
-from agent_reclamation.graphe.noeuds.rediger_fiche import appel_fiche
 from agent_reclamation.modeles.etat import Etat
-from agent_reclamation.modeles.fiche import Fiche, FicheModele
+from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.typage import JsonObject
 
 logger = logging.getLogger(__name__)
@@ -31,7 +30,7 @@ async def enregistrer(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
 
 
 def fiche_finale(etat: Etat, nom_modele: str) -> Fiche:
-    redigee = FicheModele.model_validate(appel_fiche(etat["messages"][-1]))
+    redigee = etat["fiche_redigee"]
     reclamation = etat["reclamation"]
     info = etat.get("commande_info")
     trouvee = info is not None and info.trouvee

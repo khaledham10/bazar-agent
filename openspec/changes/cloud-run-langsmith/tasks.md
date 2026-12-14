@@ -15,10 +15,15 @@
 ## 3. Infra et déploiement
 
 - [x] 3.1 Terraform : Artifact Registry, service Cloud Run privé, invoker opérateur, secret `langsmith-api-key` — plan relu, apply
-- [ ] 3.2 Clé LangSmith saisie par l'utilisateur ; image poussée, `gcloud run deploy` ; `declencher.sh` sur Cloud Run — passage réussi, trace visible dans LangSmith (passage réussi ; traces refusées par LangSmith : 403, clé à vérifier)
+- [x] 3.2 Clé LangSmith saisie par l'utilisateur ; image poussée, `gcloud run deploy` ; `declencher.sh` sur Cloud Run — passage réussi, trace visible dans LangSmith (clé de service : `LANGSMITH_WORKSPACE_ID` ajouté)
 - [x] 3.3 Appel sans identité refusé (403) — vérifié
 
 ## 4. Fin
 
 - [x] 4.1 Suppression de l'agent Agent Runtime et du bucket de staging — Terraform et console
 - [x] 4.2 README, conception, architecture (`sync-architecture`) ; ligne LangSmith dans la politique de confidentialité (`bazar-atlas-legal`) — CI verte
+
+## 5. Rédaction par l'agent natif
+
+- [x] 5.1 `rediger_fiche` sur `create_agent` + `ToolStrategy(FicheModele)` ; retrait de `outils`, `apres_redaction`, `appel_fiche`, `tours` — tests (outil puis fiche, ré-analyse, trop d'étapes → échec), Studio
+- [x] 5.2 Image redéployée ; passage de test réussi, trace LangSmith visible

@@ -1,7 +1,7 @@
-"""Clients Gemini, partagés par l'agent déployé, le rejeu et Studio."""
+"""Clients Gemini (Vertex AI, europe-west1), partagés par l'API, le rejeu et Studio."""
 
 from google import genai
-from langchain_google_vertexai import ChatVertexAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 from agent_reclamation.config import Reglages
 from agent_reclamation.llm.analyseur import GeminiAnalyseur
@@ -14,9 +14,11 @@ def analyseur(reglages: Reglages, modele: str) -> GeminiAnalyseur:
     return GeminiAnalyseur(client, modele)
 
 
-def modele_chat(reglages: Reglages, modele: str) -> ChatVertexAI:
-    return ChatVertexAI(
-        model_name=modele,
+def modele_chat(reglages: Reglages, modele: str) -> ChatGoogleGenerativeAI:
+    """Modèle de l'agent qui rédige la fiche (remplace `ChatVertexAI`, déprécié)."""
+    return ChatGoogleGenerativeAI(
+        model=modele,
+        vertexai=True,
         project=reglages.project_id,
         location=reglages.location,
         temperature=0,

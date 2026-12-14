@@ -57,7 +57,7 @@ def test_une_ligne_par_etape_dans_l_ordre() -> None:
         "réclamation commencée",
         "message analysé",
         "commande lue",
-        "modèle interrogé",
+        "fiche rédigée",
         "fiche enregistrée",
         "messages confirmés",
         "réclamation terminée",
