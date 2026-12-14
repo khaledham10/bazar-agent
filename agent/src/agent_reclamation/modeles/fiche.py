@@ -2,12 +2,29 @@
 
 from pydantic import BaseModel, Field
 
-from agent_reclamation.modeles.valeurs import Demande, Emotion, Langue, Probleme, Urgence
+from agent_reclamation.modeles.valeurs import (
+    Demande,
+    Emotion,
+    Langue,
+    Probleme,
+    TypeManque,
+    Urgence,
+)
 
 
 class Preuve(BaseModel):
     message_id: str
     apport: str = Field(description="Ce que ce message prouve ou montre, une phrase.")
+
+
+class Manque(BaseModel):
+    """Ce qui manque ou ne colle pas : l'aiguilleur route sur son `type`."""
+
+    type: TypeManque
+    detail: str = Field(description="Ce qui manque ou ce qui est contredit, une phrase.")
+    message_id: str | None = Field(
+        default=None, description="Message concerné (le média qui contredit, par exemple)."
+    )
 
 
 class FicheModele(BaseModel):
@@ -27,9 +44,11 @@ class FicheModele(BaseModel):
     autre_commande: str | None = Field(
         default=None, description="Autre n° de commande cité par le client (BA-AAAA-NNNNNN)."
     )
-    manques: list[str] = Field(
+    manques: list[Manque] = Field(
         default_factory=list,
-        description="Informations manquantes ou contradictions (média qui contredit le client).",
+        description=(
+            "Pièces ou informations absentes, contradictions ; jamais `commande_introuvable`."
+        ),
     )
 
 

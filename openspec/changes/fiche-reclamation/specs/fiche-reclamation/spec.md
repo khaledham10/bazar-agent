@@ -20,7 +20,7 @@ conseiller et réutilisable par les agents suivants.
 | RG-F9 | Émotion : calme, inquiet, mécontent, en colère, détresse. Urgence : basse, normale, haute, avec sa raison. | Le client se calme |
 | RG-F10 | Langue : français, darija, arabe, mélange ; par message et dominante pour la fiche. | Vocal en darija |
 | RG-F11 | La fiche a un résumé en français et un résumé en darija algérienne, en lettres arabes. | Réclamation en français |
-| RG-F12 | Un média qui contredit le client est signalé dans les manques. | Photo sans dommage visible |
+| RG-F12 | Chaque manque a un type fermé (pièce absente, information absente, contradiction, commande introuvable), un détail et, s'il y a lieu, le message concerné ; un média qui contredit le client est une contradiction. | Photo sans dommage visible, Produit abîmé sans photo, Commande inconnue |
 | RG-F13 | Une fiche est supprimée 1 an après sa dernière mise à jour. | Fiche ancienne |
 | RG-F14 | Chaque analyse note l'émotion du message, ton de la voix compris pour un vocal ou une vidéo. | Vocal en colère |
 
@@ -52,7 +52,7 @@ urgence, avec les preuves et les manques (RG-F4, RG-F6, RG-F7).
 
 #### Scenario: Commande inconnue
 - **WHEN** le n° de commande n'existe pas dans le back-office
-- **THEN** la fiche est créée et signale la commande introuvable dans les manques
+- **THEN** la fiche est créée avec un manque de type « commande introuvable »
 
 ### Requirement: Valeurs fermées
 Problème, demande, émotion, urgence et langue MUST prendre une valeur de leur liste (RG-F7 à RG-F10).
@@ -84,4 +84,8 @@ Une contradiction entre un média et les dires du client MUST être signalée (R
 
 #### Scenario: Photo sans dommage visible
 - **WHEN** le client dit « produit cassé » et la photo montre un produit intact
-- **THEN** la fiche signale la contradiction
+- **THEN** la fiche a un manque de type « contradiction » qui cite la photo
+
+#### Scenario: Produit abîmé sans photo
+- **WHEN** le client dit « produit cassé » sans envoyer de photo
+- **THEN** la fiche a un manque de type « pièce absente »

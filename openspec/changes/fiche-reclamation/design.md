@@ -75,3 +75,10 @@ réclamation en échec n'est pas confirmée et revient après son délai d'ack. 
 
 - Gemini 3.5 Flash et 3.1 Pro ne répondent qu'en `global` (données hors UE garanties) : les
   inclure dans la comparaison ?
+
+## Manques typés
+
+La fiche est lue par un futur agent aiguilleur (spécialistes paiement, livraison…). Les manques
+sont donc des objets `Manque(type, detail, message_id)` à type fermé : l'aiguilleur route sur le
+type (pièce absente → demander la pièce au client ; contradiction → vérification) sans lire de
+texte libre. « Commande introuvable » est ajouté par le code, jamais par le modèle.

@@ -7,12 +7,15 @@ from langgraph.runtime import Runtime
 from agent_reclamation import journal
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.modeles.etat import Etat
-from agent_reclamation.modeles.fiche import Fiche
+from agent_reclamation.modeles.fiche import Fiche, Manque
+from agent_reclamation.modeles.valeurs import TypeManque
 from agent_reclamation.typage import JsonObject
 
 logger = logging.getLogger(__name__)
 
-COMMANDE_INTROUVABLE = "Commande introuvable dans le back-office."
+COMMANDE_INTROUVABLE = Manque(
+    type=TypeManque.COMMANDE_INTROUVABLE, detail="Commande introuvable dans le back-office."
+)
 
 
 async def enregistrer(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
@@ -34,8 +37,8 @@ def fiche_finale(etat: Etat, nom_modele: str) -> Fiche:
     reclamation = etat["reclamation"]
     info = etat.get("commande_info")
     trouvee = info is not None and info.trouvee
-    manques = list(redigee.manques)
-    if not trouvee and COMMANDE_INTROUVABLE not in manques:
+    manques = [m for m in redigee.manques if m.type != TypeManque.COMMANDE_INTROUVABLE]
+    if not trouvee:
         manques.append(COMMANDE_INTROUVABLE)
     return Fiche(
         **redigee.model_dump(exclude={"manques"}),

@@ -9,8 +9,11 @@ FICHE = (
     "arabes, jamais d'arabe littéraire ni de darija marocaine (écrire « الكليان راهو يقول بلي "
     "سحبولو الدراهم زوج خطرات وحاب يردولو دراهمو », pas « العميل يبلغ عن خصم مزدوج » ni "
     "« كيقول ... جوج مرات »). Cite comme "
-    "preuves les messages qui apportent un fait. Si un média contredit le client, écris-le dans "
-    "`manques`. Outils : `lire_commande` si le client cite une AUTRE commande ; "
+    "preuves les messages qui apportent un fait. `manques` : `piece_absente` si une pièce "
+    "attendue manque (photo du dommage, capture du prélèvement), `information_absente` s'il "
+    "manque un détail pour comprendre la demande, `contradiction` si un média contredit le "
+    "client (avec son `message_id`). "
+    "Outils : `lire_commande` si le client cite une AUTRE commande ; "
     "`reanalyser_media` si un média semble contredire ses dires. Termine en rendant la fiche "
     "(`FicheModele`)."
 )
