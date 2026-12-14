@@ -38,15 +38,13 @@ class AbonnementEnMemoire:
 class FichesEnMemoire:
     def __init__(self) -> None:
         self.fiches: dict[str, Fiche] = {}
-        self.par_commande: dict[str, dict[str, Analyse]] = {}
 
     def analyses(self, commande: str) -> list[Analyse]:
-        return list(self.par_commande.get(commande, {}).values())
+        fiche = self.fiches.get(commande)
+        return list(fiche.analyses) if fiche else []
 
-    def enregistrer(self, commande: str, fiche: Fiche, analyses: list[Analyse]) -> None:
-        self.fiches[commande] = fiche
-        stockees = self.par_commande.setdefault(commande, {})
-        stockees.update({analyse.message_id: analyse for analyse in analyses})
+    def enregistrer(self, fiche: Fiche) -> None:
+        self.fiches[fiche.commande] = fiche
 
 
 class BackOfficeEnMemoire:

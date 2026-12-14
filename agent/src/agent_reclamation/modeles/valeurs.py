@@ -52,14 +52,3 @@ class Urgence(StrEnum):
     BASSE = "basse"
     NORMALE = "normale"
     HAUTE = "haute"
-
-
-class TypeManque(StrEnum):
-    PIECE_ABSENTE = "piece_absente"
-    """Une pièce attendue n'a pas été envoyée (photo du dommage, reçu, capture du prélèvement)."""
-    INFORMATION_ABSENTE = "information_absente"
-    """Il manque un détail pour comprendre la demande (article concerné, montant, date)."""
-    CONTRADICTION = "contradiction"
-    """Un média ou un message contredit ce que dit le client."""
-    COMMANDE_INTROUVABLE = "commande_introuvable"
-    """Le n° de commande n'existe pas dans le back-office (ajouté par le code)."""

@@ -22,7 +22,7 @@
 ## 4. Infra et déploiement
 
 - [x] 4.1 Terraform : comptes, IAM, TTL `fiches`, bucket de staging (sans Scheduler) — plan relu, apply
-- [x] 4.3 Manques typés (pièce absente, information absente, contradiction, commande introuvable) pour l'aiguilleur — tests, redéploiement
+- [x] 4.3 Fiche pour l'aiguilleur : analyses dans la fiche, `incoherences` à la place de preuves et manques ; fiches existantes migrées — tests, redéploiement
 - [ ] 4.2 Déploiement de l'agent, appelable à la demande ; vocal darija + photo dans le chat, appel → fiche juste
 
 ## 5. Mesure

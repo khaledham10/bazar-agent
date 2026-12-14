@@ -7,20 +7,17 @@ from langgraph.runtime import Runtime
 from agent_reclamation import journal
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.modeles.etat import Etat
-from agent_reclamation.modeles.fiche import Fiche, Manque
-from agent_reclamation.modeles.valeurs import TypeManque
+from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.typage import JsonObject
 
 logger = logging.getLogger(__name__)
 
-COMMANDE_INTROUVABLE = Manque(
-    type=TypeManque.COMMANDE_INTROUVABLE, detail="Commande introuvable dans le back-office."
-)
+COMMANDE_INTROUVABLE = "Commande introuvable dans le back-office."
 
 
 async def enregistrer(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
     fiche = fiche_finale(etat, runtime.context.nom_modele)
-    await runtime.context.reclamations.enregistrer(fiche.commande, fiche, etat["analyses"])
+    await runtime.context.reclamations.enregistrer(fiche)
     journal.info(
         logger,
         "fiche enregistrée",
@@ -37,15 +34,19 @@ def fiche_finale(etat: Etat, nom_modele: str) -> Fiche:
     reclamation = etat["reclamation"]
     info = etat.get("commande_info")
     trouvee = info is not None and info.trouvee
-    manques = [m for m in redigee.manques if m.type != TypeManque.COMMANDE_INTROUVABLE]
+    incoherences = [i for i in redigee.incoherences if i != COMMANDE_INTROUVABLE]
     if not trouvee:
-        manques.append(COMMANDE_INTROUVABLE)
+        incoherences.append(COMMANDE_INTROUVABLE)
+    analyses = sorted(
+        [*reclamation.analyses_existantes, *etat["analyses"]], key=lambda a: a.envoye_a
+    )
     return Fiche(
-        **redigee.model_dump(exclude={"manques"}),
-        manques=manques,
+        **redigee.model_dump(exclude={"incoherences"}),
+        incoherences=incoherences,
         commande=reclamation.commande,
         client=info.client if info else None,
         statut_commande=info.statut if info else None,
-        nb_messages=len(reclamation.analyses_existantes) + len(etat["analyses"]),
+        nb_messages=len(analyses),
         modele=nom_modele,
+        analyses=analyses,
     )

@@ -25,9 +25,8 @@ FICHE_ABIME = {
     "raison_urgence": "Produit cassé et client en colère.",
     "resume_fr": "Le client a reçu un produit cassé et demande un remboursement.",
     "resume_darija": "الكليان وصلو المنتوج مكسّر وحاب يردولو دراهمو.",
-    "preuves": [{"message_id": "photo", "apport": "Écran fissuré visible."}],
     "autre_commande": None,
-    "manques": [],
+    "incoherences": [],
 }
 FICHE_FINALE = Fiche.model_validate(
     FICHE_ABIME
@@ -99,7 +98,6 @@ class ReclamationsEnMemoire:
         self._en_attente = en_attente
         self.commandes = commandes if commandes is not None else {COMMANDE: MUNOZ}
         self.fiches: dict[str, Fiche] = {}
-        self.analyses: dict[str, list[Analyse]] = {}
         self.confirmes: list[str] = []
         self.journal: list[str] = []
         self.commandes_lues: list[str] = []
@@ -109,10 +107,9 @@ class ReclamationsEnMemoire:
         lot, self._en_attente = self._en_attente, []
         return lot
 
-    async def enregistrer(self, commande: str, fiche: Fiche, analyses: list[Analyse]) -> None:
-        self.journal.append(f"enregistrer:{commande}")
-        self.fiches[commande] = fiche
-        self.analyses.setdefault(commande, []).extend(analyses)
+    async def enregistrer(self, fiche: Fiche) -> None:
+        self.journal.append(f"enregistrer:{fiche.commande}")
+        self.fiches[fiche.commande] = fiche
 
     async def confirmer(self, ack_ids: list[str]) -> None:
         self.journal.append("confirmer")

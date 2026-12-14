@@ -53,7 +53,7 @@ réclamation en échec n'est pas confirmée et revient après son délai d'ack. 
   la voix entendu par Gemini). Écarté : relire l'ancienne fiche (n'apporte rien que les analyses
   n'aient, et propagerait ses erreurs).
 - **Analyses : google-genai, média passé par son lien `gs://`, sortie Pydantic** ; un message dont
-  l'analyse existe déjà (`analyses/{id}`) n'est pas réanalysé : c'est le dédoublonnage.
+  l'analyse existe déjà (champ `analyses` de la fiche) n'est pas réanalysé : c'est le dédoublonnage.
 - **`rediger_fiche` : modèle lié aux outils `lire_commande`, `reanalyser_media` et `Fiche`** ;
   l'appel de `Fiche` termine la boucle, 3 tours max puis échec du paquet (non confirmé).
 - **Un fichier par nœud, par arête et par outil ; dépendances par `context_schema`** (`Contexte`
@@ -76,9 +76,11 @@ réclamation en échec n'est pas confirmée et revient après son délai d'ack. 
 - Gemini 3.5 Flash et 3.1 Pro ne répondent qu'en `global` (données hors UE garanties) : les
   inclure dans la comparaison ?
 
-## Manques typés
+## Analyses et incohérences dans la fiche
 
-La fiche est lue par un futur agent aiguilleur (spécialistes paiement, livraison…). Les manques
-sont donc des objets `Manque(type, detail, message_id)` à type fermé : l'aiguilleur route sur le
-type (pièce absente → demander la pièce au client ; contradiction → vérification) sans lire de
-texte libre. « Commande introuvable » est ajouté par le code, jamais par le modèle.
+La fiche est lue par un futur agent aiguilleur (spécialistes paiement, livraison…). Elle est un
+seul document `fiches/{commande}` : champs de routage fermés, résumés, `incoherences` (phrases :
+entre messages, ou entre messages et commande/client) et `analyses` (toutes, dans l'ordre
+d'envoi). Les analyses existantes sont relues depuis ce champ (dédoublonnage) ; plus de
+sous-collection. « Commande introuvable » est ajoutée par le code, jamais par le modèle.
+Écarté : preuves et manques typés (redondants avec les analyses et le résumé).

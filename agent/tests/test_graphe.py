@@ -8,7 +8,6 @@ from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.bilan import Bilan, Statut
 from agent_reclamation.modeles.commande import CommandeInfo
 from agent_reclamation.modeles.etat import Entree
-from agent_reclamation.modeles.valeurs import TypeManque
 from agent_reclamation.passage import passage
 
 from doubles_agent import (
@@ -43,7 +42,7 @@ async def test_vocal_et_photo_donnent_une_fiche_puis_confirmation() -> None:
     assert fiche.probleme == "produit_abime"
     assert fiche.client == "Alex Munoz"
     assert fiche.nb_messages == 2
-    assert sorted(a.message_id for a in depot.analyses[COMMANDE]) == ["photo", "vocal"]
+    assert [a.message_id for a in fiche.analyses] == ["vocal", "photo"]
     assert sorted(appel[0] for appel in analyseur.appels) == ["photo", "vocal"]
     assert depot.journal == [f"enregistrer:{COMMANDE}", "confirmer"]
     assert sorted(depot.confirmes) == ["ack-photo", "ack-vocal"]
@@ -92,14 +91,14 @@ async def test_une_reclamation_en_echec_n_empeche_pas_les_autres() -> None:
     assert depot.confirmes == ["ack-ok"]
 
 
-async def test_commande_introuvable_signalee_dans_les_manques() -> None:
+async def test_commande_introuvable_signalee_dans_les_incoherences() -> None:
     depot = ReclamationsEnMemoire([reclamation([message("m1", "text", 1)])], commandes={})
 
     await passage(contexte(depot))
 
     fiche = depot.fiches[COMMANDE]
     assert fiche.client is None
-    assert fiche.manques == [COMMANDE_INTROUVABLE]
+    assert fiche.incoherences == [COMMANDE_INTROUVABLE]
 
 
 async def test_outil_lire_commande_puis_fiche() -> None:
@@ -116,11 +115,7 @@ async def test_outil_lire_commande_puis_fiche() -> None:
     assert fin["cout_usd"] > 0
 
 
-CONTRADICTION = {
-    "type": "contradiction",
-    "detail": "La photo ne montre aucun dommage.",
-    "message_id": "photo",
-}
+CONTRADICTION = "La photo ne montre aucun dommage, contrairement à ce que dit le client."
 
 
 async def test_reanalyse_d_un_media_contradictoire() -> None:
@@ -129,7 +124,7 @@ async def test_reanalyse_d_un_media_contradictoire() -> None:
         appel_outil(
             "reanalyser_media", {"message_id": "photo", "question": "Le produit est-il cassé ?"}
         ),
-        appel_fiche(FICHE_ABIME | {"manques": [CONTRADICTION]}),
+        appel_fiche(FICHE_ABIME | {"incoherences": [CONTRADICTION]}),
     )
     depot = ReclamationsEnMemoire([])
     graphe = construire_graphe()
@@ -138,8 +133,7 @@ async def test_reanalyse_d_un_media_contradictoire() -> None:
     fin = await graphe.ainvoke(entree, context=contexte(depot, analyseur, chat))
 
     assert analyseur.appels[-1] == ("photo", "Le produit est-il cassé ?")
-    assert fin["fiche"].manques[0].type == TypeManque.CONTRADICTION
-    assert fin["fiche"].manques[0].message_id == "photo"
+    assert fin["fiche"].incoherences == [CONTRADICTION]
 
 
 async def test_trop_de_tours_echec_sans_confirmation() -> None:
@@ -212,10 +206,9 @@ async def test_le_passage_vide_la_file_lot_apres_lot() -> None:
 
 
 async def test_le_modele_ne_peut_pas_declarer_la_commande_introuvable() -> None:
-    faux = {"type": "commande_introuvable", "detail": "Je ne la trouve pas."}
-    chat = modele(appel_fiche(FICHE_ABIME | {"manques": [faux]}))
+    chat = modele(appel_fiche(FICHE_ABIME | {"incoherences": [COMMANDE_INTROUVABLE]}))
     depot = ReclamationsEnMemoire([reclamation([message("m1", "text", 1)])])
 
     await passage(contexte(depot, chat=chat))
 
-    assert depot.fiches[COMMANDE].manques == []
+    assert depot.fiches[COMMANDE].incoherences == []

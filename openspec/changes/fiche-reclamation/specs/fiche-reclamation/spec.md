@@ -14,13 +14,14 @@ conseiller et réutilisable par les agents suivants.
 | RG-F3 | Une image est décrite : ce qui est visible, dommage compris. | Photo d'un produit abîmé |
 | RG-F4 | Une réclamation (n° de commande) a une seule fiche. | Vocal et photo d'un produit abîmé |
 | RG-F5 | La fiche est recalculée à partir de toutes les analyses à chaque nouveau message ; l'ancienne fiche n'est pas relue. | Le client se calme |
-| RG-F6 | Client et statut de la commande viennent du back-office ; commande introuvable → manque signalé. | Vocal et photo d'un produit abîmé, Commande inconnue |
+| RG-F6 | Client et statut de la commande viennent du back-office ; commande introuvable → incohérence signalée. | Vocal et photo d'un produit abîmé, Commande inconnue |
 | RG-F7 | Problème : retard, colis perdu, livré non reçu, abîmé ou défectueux, double prélèvement, montant incorrect, remboursement en attente, où est ma commande, autre. | Vocal et photo d'un produit abîmé, Problème hors liste |
 | RG-F8 | Demande : remboursement, remplacement, information, annulation, autre. | Le client se calme |
 | RG-F9 | Émotion : calme, inquiet, mécontent, en colère, détresse. Urgence : basse, normale, haute, avec sa raison. | Le client se calme |
 | RG-F10 | Langue : français, darija, arabe, mélange ; par message et dominante pour la fiche. | Vocal en darija |
 | RG-F11 | La fiche a un résumé en français et un résumé en darija algérienne, en lettres arabes. | Réclamation en français |
-| RG-F12 | Chaque manque a un type fermé (pièce absente, information absente, contradiction, commande introuvable), un détail et, s'il y a lieu, le message concerné ; un média qui contredit le client est une contradiction. | Photo sans dommage visible, Produit abîmé sans photo, Commande inconnue |
+| RG-F12 | La fiche liste ses incohérences, une phrase chacune : entre messages, ou entre messages et commande/client du back-office (statut, articles, nom). | Photo sans dommage visible, Article différent, Commande inconnue |
+| RG-F15 | La fiche contient toutes les analyses de la réclamation, dans l'ordre d'envoi. | Vocal et photo d'un produit abîmé |
 | RG-F13 | Une fiche est supprimée 1 an après sa dernière mise à jour. | Fiche ancienne |
 | RG-F14 | Chaque analyse note l'émotion du message, ton de la voix compris pour un vocal ou une vidéo. | Vocal en colère |
 
@@ -44,15 +45,15 @@ RG-F3, RG-F10, RG-F14).
 
 ### Requirement: Contenu de la fiche
 La fiche SHALL dire qui, quelle commande, quel problème, quelle demande, quelle émotion, quelle
-urgence, avec les preuves et les manques (RG-F4, RG-F6, RG-F7).
+urgence, avec ses analyses et ses incohérences (RG-F4, RG-F6, RG-F7, RG-F15).
 
 #### Scenario: Vocal et photo d'un produit abîmé
 - **WHEN** un vocal en darija dit que le produit est arrivé cassé, avec la photo du produit
-- **THEN** la fiche indique « produit abîmé », la photo comme preuve, et le client de la commande
+- **THEN** la fiche indique « produit abîmé » et le client de la commande, et contient les analyses du vocal et de la photo
 
 #### Scenario: Commande inconnue
 - **WHEN** le n° de commande n'existe pas dans le back-office
-- **THEN** la fiche est créée avec un manque de type « commande introuvable »
+- **THEN** la fiche est créée et a l'incohérence « commande introuvable »
 
 ### Requirement: Valeurs fermées
 Problème, demande, émotion, urgence et langue MUST prendre une valeur de leur liste (RG-F7 à RG-F10).
@@ -79,13 +80,13 @@ La fiche SHALL refléter toute la réclamation, à chaque nouveau message, penda
 - **WHEN** une fiche n'a pas changé depuis 1 an
 - **THEN** elle est supprimée
 
-### Requirement: Cohérence des preuves
-Une contradiction entre un média et les dires du client MUST être signalée (RG-F12).
+### Requirement: Incohérences
+Ce qui ne colle pas entre les messages, ou entre les messages et la commande, MUST être signalé (RG-F12).
 
 #### Scenario: Photo sans dommage visible
 - **WHEN** le client dit « produit cassé » et la photo montre un produit intact
-- **THEN** la fiche a un manque de type « contradiction » qui cite la photo
+- **THEN** la fiche a une incohérence entre ses dires et la photo
 
-#### Scenario: Produit abîmé sans photo
-- **WHEN** le client dit « produit cassé » sans envoyer de photo
-- **THEN** la fiche a un manque de type « pièce absente »
+#### Scenario: Article différent
+- **WHEN** le client réclame un service à thé rouge et la commande contient un service bleu
+- **THEN** la fiche a une incohérence entre ses dires et la commande

@@ -8,7 +8,6 @@ from google.cloud import firestore
 
 from agent_reclamation.acces.back_office import BackOfficeHttp
 from agent_reclamation.contexte import Contexte
-from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.commande import CommandeInfo
 from agent_reclamation.modeles.etat import Entree
 from agent_reclamation.modeles.fiche import Fiche
@@ -60,8 +59,8 @@ class ReclamationsRejeu:
     async def en_attente(self) -> list[Reclamation]:
         return []
 
-    async def enregistrer(self, commande: str, fiche: Fiche, analyses: list[Analyse]) -> None:
-        self.fiches[commande] = fiche
+    async def enregistrer(self, fiche: Fiche) -> None:
+        self.fiches[fiche.commande] = fiche
 
     async def confirmer(self, ack_ids: list[str]) -> None:
         return None

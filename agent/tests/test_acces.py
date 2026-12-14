@@ -71,7 +71,7 @@ async def test_reclamation_porte_les_analyses_existantes() -> None:
         compris="cassé",
         modele="x",
     )
-    fiches.enregistrer(A, FICHE_FINALE, [ancienne])
+    fiches.enregistrer(FICHE_FINALE.model_copy(update={"commande": A, "analyses": [ancienne]}))
     service, _ = reclamations([Tire("k1", message_pubsub("m1", A, 100))], fiches)
 
     (reclamation,) = await service.en_attente()
@@ -97,7 +97,7 @@ async def test_enregistrer_et_confirmer() -> None:
     fiches = FichesEnMemoire()
     service, abonnement = reclamations([], fiches)
 
-    await service.enregistrer(A, FICHE_FINALE, [])
+    await service.enregistrer(FICHE_FINALE.model_copy(update={"commande": A}))
     await service.confirmer(["k1"])
 
     assert fiches.fiches[A] == FICHE_FINALE

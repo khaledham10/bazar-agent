@@ -9,7 +9,6 @@ import logging
 
 from agent_reclamation.acces.ports import Abonnement, BackOffice, Fiches
 from agent_reclamation.acces.pubsub import MessageIllisibleError, Tire, lire_message
-from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.commande import CommandeInfo
 from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.modeles.reclamation import Message, Reclamation
@@ -37,8 +36,8 @@ class ReclamationsGcp:
     async def en_attente(self) -> list[Reclamation]:
         return await asyncio.to_thread(self._en_attente)
 
-    async def enregistrer(self, commande: str, fiche: Fiche, analyses: list[Analyse]) -> None:
-        await asyncio.to_thread(self._fiches.enregistrer, commande, fiche, analyses)
+    async def enregistrer(self, fiche: Fiche) -> None:
+        await asyncio.to_thread(self._fiches.enregistrer, fiche)
 
     async def confirmer(self, ack_ids: list[str]) -> None:
         await asyncio.to_thread(self._abonnement.confirmer, ack_ids)

@@ -1,30 +1,10 @@
-"""Fiche d'une réclamation : rédigée par le modèle, complétée par le back-office."""
+"""Fiche d'une réclamation : rédigée par le modèle, complétée par le code (back-office, analyses).
+Elle est l'entrée de l'agent aiguilleur."""
 
 from pydantic import BaseModel, Field
 
-from agent_reclamation.modeles.valeurs import (
-    Demande,
-    Emotion,
-    Langue,
-    Probleme,
-    TypeManque,
-    Urgence,
-)
-
-
-class Preuve(BaseModel):
-    message_id: str
-    apport: str = Field(description="Ce que ce message prouve ou montre, une phrase.")
-
-
-class Manque(BaseModel):
-    """Ce qui manque ou ne colle pas : l'aiguilleur route sur son `type`."""
-
-    type: TypeManque
-    detail: str = Field(description="Ce qui manque ou ce qui est contredit, une phrase.")
-    message_id: str | None = Field(
-        default=None, description="Message concerné (le média qui contredit, par exemple)."
-    )
+from agent_reclamation.modeles.analyse import Analyse
+from agent_reclamation.modeles.valeurs import Demande, Emotion, Langue, Probleme, Urgence
 
 
 class FicheModele(BaseModel):
@@ -40,23 +20,25 @@ class FicheModele(BaseModel):
     resume_darija: str = Field(
         description="Le même résumé en darija algérienne parlée, en lettres arabes (pas de fusha)."
     )
-    preuves: list[Preuve] = Field(default_factory=list)
     autre_commande: str | None = Field(
         default=None, description="Autre n° de commande cité par le client (BA-AAAA-NNNNNN)."
     )
-    manques: list[Manque] = Field(
+    incoherences: list[str] = Field(
         default_factory=list,
         description=(
-            "Pièces ou informations absentes, contradictions ; jamais `commande_introuvable`."
+            "Ce qui ne colle pas, une phrase chacune : entre messages, ou entre messages et la "
+            "commande/le client du back-office (statut, articles, nom). Vide si tout concorde."
         ),
     )
 
 
 class Fiche(FicheModele):
-    """Fiche enregistrée : ce qu'a rédigé le modèle, plus ce qui vient du back-office."""
+    """Fiche enregistrée : ce qu'a rédigé le modèle, plus le back-office et les analyses."""
 
     commande: str
     client: str | None
     statut_commande: str | None
     nb_messages: int
     modele: str
+    analyses: list[Analyse] = Field(default_factory=list)
+    """Toutes les analyses de la réclamation, dans l'ordre d'envoi."""

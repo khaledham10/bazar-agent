@@ -1,5 +1,5 @@
-"""Firestore : `fiches/{commande}` et `fiches/{commande}/analyses/{message}`, supprimés 1 an après
-leur dernière mise à jour."""
+"""Firestore : `fiches/{commande}` (fiche et toutes ses analyses), supprimée 1 an après sa
+dernière mise à jour."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -9,26 +9,25 @@ from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.fiche import Fiche
 
 FICHES = "fiches"
-ANALYSES = "analyses"
 CONSERVATION = timedelta(days=365)
 
 
 class FichesFirestore:
     def __init__(self, client: firestore.Client) -> None:
-        self._client = client
         self._fiches = client.collection(FICHES)
 
     def analyses(self, commande: str) -> list[Analyse]:
-        documents = self._fiches.document(commande).collection(ANALYSES).stream()
-        return [Analyse.model_validate(document.to_dict() or {}) for document in documents]
+        """Analyses déjà faites : celles de la fiche, pour ne pas réanalyser un message."""
+        document = self._fiches.document(commande).get(field_paths=["analyses"])
+        donnees = document.to_dict() or {}
+        return [Analyse.model_validate(a) for a in donnees.get("analyses", [])]
 
-    def enregistrer(self, commande: str, fiche: Fiche, analyses: list[Analyse]) -> None:
+    def enregistrer(self, fiche: Fiche) -> None:
         maintenant = datetime.now(UTC)
-        dates = {"mise_a_jour": maintenant, "expire_at": maintenant + CONSERVATION}
-        batch = self._client.batch()
-        document = self._fiches.document(commande)
-        batch.set(document, {**fiche.model_dump(mode="json"), **dates})
-        for analyse in analyses:
-            reference = document.collection(ANALYSES).document(analyse.message_id)
-            batch.set(reference, {**analyse.model_dump(mode="json"), **dates})
-        batch.commit()
+        self._fiches.document(fiche.commande).set(
+            {
+                **fiche.model_dump(mode="json"),
+                "mise_a_jour": maintenant,
+                "expire_at": maintenant + CONSERVATION,
+            }
+        )
