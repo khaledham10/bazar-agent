@@ -18,9 +18,6 @@ class FicheModele(BaseModel):
     urgence: Urgence
     raison_urgence: str = Field(description="Pourquoi cette urgence, une phrase.")
     resume_fr: str = Field(description="Résumé de la réclamation en français, 2 à 4 phrases.")
-    resume_darija: str = Field(
-        description="Le même résumé en darija algérienne parlée, en lettres arabes (pas de fusha)."
-    )
     autre_commande: str | None = Field(
         default=None, description="Autre n° de commande cité par le client (BA-AAAA-NNNNNN)."
     )

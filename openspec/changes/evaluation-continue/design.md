@@ -30,7 +30,7 @@ flowchart LR
   des outils) relevées pour le juge.
 - **Juge** : Gemini 3 Flash (préversion ; Pro écarté pour son coût, région `global`), autre génération que l'agent
   (Gemini 2.5) ; température 0, sortie structurée (`couvre_le_critere`,
-  `points_manquants`, `invention`, `darija_fidele`, `incoherences_conformes`, `raison`) ; reçoit
+  `points_manquants`, `invention`, `incoherences_conformes`, `raison`) ; reçoit
   le critère, les entrées de l'agent (texte, pas les médias) et les textes de la fiche ; le
   critère prime sur les entrées. Invention = fait contraire au critère ou absent du critère et
   des entrées. Calibré une fois contre les verdicts de l'utilisateur (≥ 10/11 d'accord).

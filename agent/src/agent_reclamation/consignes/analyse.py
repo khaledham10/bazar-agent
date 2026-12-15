@@ -6,16 +6,16 @@ from agent_reclamation.modeles.valeurs import TypeMessage
 
 PAR_TYPE = {
     TypeMessage.AUDIO: (
-        "Écoute ce message vocal. Transcris les paroles mot à mot (darija en lettres arabes), "
-        "puis dis ce que le client veut dire."
+        "Écoute ce message vocal. Traduis les paroles en français, au plus près des mots, puis "
+        "dis ce que le client veut dire."
     ),
     TypeMessage.IMAGE: (
         "Regarde cette image envoyée par le client. Décris ce qui est visible, en particulier "
         "un dommage, un emballage, une étiquette ou un écran de paiement."
     ),
     TypeMessage.VIDEO: (
-        "Regarde et écoute cette vidéo. Décris ce qui est visible et transcris les paroles "
-        "éventuelles (darija en lettres arabes)."
+        "Regarde et écoute cette vidéo. Décris ce qui est visible et traduis en français les "
+        "paroles éventuelles, au plus près des mots."
     ),
     TypeMessage.DOCUMENT: (
         "Lis ce document (facture, capture, relevé). Relève ce qui compte pour la réclamation : "

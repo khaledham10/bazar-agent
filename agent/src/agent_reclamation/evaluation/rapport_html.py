@@ -98,7 +98,6 @@ def recu_par_le_juge(passage: Passage) -> str:
         "<details><summary>Entrées de l'agent</summary><div class=bloc>"
         f"{escape(json.dumps(passage.entrees, ensure_ascii=False, indent=1))}</div></details>"
         f"<p><b>resume_fr</b></p><div class=bloc>{escape(fiche.resume_fr)}</div>"
-        f"<p><b>resume_darija</b></p><div class=bloc dir=rtl>{escape(fiche.resume_darija)}</div>"
         f"<p><b>incoherences</b></p>{liste(fiche.incoherences)}"
     )
 
@@ -109,7 +108,6 @@ def reponse_du_juge(avis: AvisJuge | None) -> str:
     cases = (
         ("couvre_le_critere", avis.couvre_le_critere, True),
         ("invention", avis.invention, False),
-        ("darija_fidele", avis.darija_fidele, True),
         ("incoherences_conformes", avis.incoherences_conformes, True),
     )
     lignes = "".join(

@@ -21,7 +21,8 @@ class AnalyseModele(BaseModel):
     )
     transcription: str | None = Field(
         default=None,
-        description="Paroles d'un vocal ou d'une vidéo, mot à mot ; darija en lettres arabes.",
+        description="Paroles d'un vocal ou d'une vidéo, traduites en français au plus près des "
+        "mots.",
     )
     description: str | None = Field(
         default=None, description="Ce qui est visible sur une image, une vidéo ou un document."

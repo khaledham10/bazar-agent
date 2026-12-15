@@ -10,7 +10,7 @@ conseiller et réutilisable par les agents suivants.
 | RG | Règle | Scénarios |
 |---|---|---|
 | RG-F1 | Chaque média est analysé selon son type : vocal, image, vidéo, document. Un message écrit n'est pas analysé : son texte est rangé tel quel et lu directement par l'agent qui rédige la fiche. | Vocal en darija, Photo d'un produit abîmé |
-| RG-F2 | Un vocal ou une vidéo est transcrit ; la darija est transcrite en lettres arabes. | Vocal en darija |
+| RG-F2 | Un vocal ou une vidéo est traduit en français, au plus près des paroles. | Vocal en darija |
 | RG-F3 | Une image est décrite : ce qui est visible, dommage compris. | Photo d'un produit abîmé |
 | RG-F4 | Une réclamation (n° de commande) a une seule fiche. | Vocal et photo d'un produit abîmé |
 | RG-F5 | La fiche est recalculée à partir de toutes les analyses à chaque nouveau message ; l'ancienne fiche n'est pas relue. | Le client se calme |
@@ -19,7 +19,7 @@ conseiller et réutilisable par les agents suivants.
 | RG-F8 | Demande : remboursement, remplacement, information, annulation, autre. | Le client se calme |
 | RG-F9 | Émotion : calme, inquiet, mécontent, en colère, détresse. Urgence : basse, normale, haute, avec sa raison. | Le client se calme |
 | RG-F10 | Langue : français, darija, arabe, mélange ; par média analysé et dominante pour la fiche. | Vocal en darija |
-| RG-F11 | La fiche a un résumé en français et un résumé en darija algérienne, en lettres arabes. | Réclamation en français |
+| RG-F11 | La fiche a un résumé, en français seulement, qui dit toujours la demande du client. | Réclamation en darija |
 | RG-F12 | La fiche liste ses incohérences, une phrase chacune : seulement quand le client est contredit par le back-office (livrée mais déclarée non reçue, article absent, commande introuvable, autre nom) ou par son propre média ; un retard ou un statut en cours n'en est pas une. | Photo sans dommage visible, Article différent, Commande inconnue |
 | RG-F15 | La fiche contient toutes les analyses de la réclamation, dans l'ordre d'envoi. | Vocal et photo d'un produit abîmé |
 | RG-F13 | Une fiche est supprimée 1 an après sa dernière mise à jour. | Fiche ancienne |
@@ -38,7 +38,7 @@ Chaque nouveau média SHALL être analysé selon son type, sa langue et son émo
 
 #### Scenario: Vocal en darija
 - **WHEN** un vocal en darija arrive
-- **THEN** son analyse donne la langue « darija » et une transcription en lettres arabes
+- **THEN** son analyse donne la langue « darija » et ses paroles traduites en français
 
 #### Scenario: Photo d'un produit abîmé
 - **WHEN** une photo montre un écran fissuré
@@ -67,12 +67,12 @@ Problème, demande, émotion, urgence et langue MUST prendre une valeur de leur 
 - **WHEN** le client se plaint d'une couleur différente de la photo du site
 - **THEN** le problème est `autre` et le résumé décrit la plainte
 
-### Requirement: Résumés bilingues
-La fiche SHALL être résumée en français et en darija algérienne (RG-F11).
+### Requirement: Résumé en français
+La fiche SHALL être résumée en français seulement, quelle que soit la langue du client (RG-F11).
 
-#### Scenario: Réclamation en français
-- **WHEN** toute la réclamation est en français
-- **THEN** la fiche a aussi son résumé en darija algérienne, en lettres arabes
+#### Scenario: Réclamation en darija
+- **WHEN** toute la réclamation est en darija
+- **THEN** la fiche a un seul résumé, en français, qui dit la demande du client
 
 ### Requirement: Fiche tenue à jour
 La fiche SHALL refléter toute la réclamation, à chaque nouveau message, pendant 1 an (RG-F5, RG-F13).

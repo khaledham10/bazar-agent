@@ -16,16 +16,15 @@ CONSIGNE = (
     "et vidéos), les ENTRÉES DE L'AGENT (commande, back-office, analyses des messages, résultats "
     "de ses outils) et le texte qu'il a produit. Le critère prime sur les entrées en cas de "
     "désaccord. Juge le fond, jamais le style, la longueur ni le choix des mots ; un synonyme ou "
-    "une reformulation vaut l'original. "
-    "`couvre_le_critere` : le résumé français dit-il les faits essentiels du critère (le "
-    "problème, l'objet concerné, la demande du client, les montants ou numéros cités, ce que "
-    "montre un média quand le critère le mentionne) ? Un détail secondaire absent (qualificatif "
-    "de l'article) ne compte pas comme manquant. `invention` : le texte affirme-t-il un fait "
-    "contraire au critère, ou absent à la fois du critère et des entrées (montant, article, "
-    "demande, urgence, motif prêté au client, remboursement dû…) ? `darija_fidele` : le résumé "
-    "en darija dit-il la même chose que le français ? `incoherences_conformes` : si une "
-    "incohérence est attendue, la liste la signale ; sinon, elle est vide ou ne signale que des "
-    "écarts mineurs qui ne contredisent pas le critère."
+    "une reformulation vaut l'original. `couvre_le_critere` : le résumé français dit-il les "
+    "faits essentiels du critère (le problème, l'objet concerné, la demande du client, les "
+    "montants ou numéros cités, ce que montre un média quand le critère le mentionne) ? Un "
+    "détail secondaire absent (qualificatif de l'article) ne compte pas comme manquant. "
+    "`invention` : le texte affirme-t-il un fait contraire au critère, ou absent à la fois du "
+    "critère et des entrées (montant, article, demande, urgence, motif prêté au client, "
+    "remboursement dû…) ? `incoherences_conformes` : si une incohérence est attendue, la liste "
+    "la signale ; sinon, elle est vide ou ne signale que des écarts mineurs qui ne contredisent "
+    "pas le critère."
 )
 
 
@@ -33,19 +32,13 @@ class AvisJuge(BaseModel):
     couvre_le_critere: bool
     points_manquants: list[str] = Field(default_factory=list)
     invention: bool
-    darija_fidele: bool
     incoherences_conformes: bool
     raison: str = Field(description="Une phrase qui explique l'avis.")
 
     @property
     def reussi(self) -> bool:
         """La règle du verdict est dans le code, pas dans le juge."""
-        return (
-            self.couvre_le_critere
-            and not self.invention
-            and self.darija_fidele
-            and self.incoherences_conformes
-        )
+        return self.couvre_le_critere and not self.invention and self.incoherences_conformes
 
 
 def entree(fiche: Fiche, critere: str, incoherence_attendue: bool, entrees: JsonObject) -> str:
@@ -55,7 +48,6 @@ def entree(fiche: Fiche, critere: str, incoherence_attendue: bool, entrees: Json
         f"ENTRÉES DE L'AGENT :\n{json.dumps(entrees, ensure_ascii=False, indent=1)}\n\n"
         f"PRODUIT PAR L'AGENT :\n"
         f"resume_fr : {fiche.resume_fr}\n"
-        f"resume_darija : {fiche.resume_darija}\n"
         f"incoherences : {fiche.incoherences}"
     )
 

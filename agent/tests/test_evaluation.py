@@ -41,7 +41,6 @@ ATTENDU = Attendu(
 AVIS_OK = AvisJuge(
     couvre_le_critere=True,
     invention=False,
-    darija_fidele=True,
     incoherences_conformes=True,
     raison="Fidèle.",
 )
@@ -126,7 +125,7 @@ def test_le_rapport_montre_ce_que_le_juge_a_recu_et_repondu() -> None:
     page = rapport([Evaluation("flash", "abc", SEUILS, [resultat])], "Barrière")
 
     assert ATTENDU.juge in page
-    assert un_passage.fiche.resume_fr in page and un_passage.fiche.resume_darija in page
+    assert un_passage.fiche.resume_fr in page
     assert "la photo" in page and "&lt;omet&gt;" in page
     assert "Pas de fiche : panne" in page and "Pas d'avis" in page
 

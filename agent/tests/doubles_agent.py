@@ -26,7 +26,6 @@ FICHE_ABIME = {
     "urgence": "haute",
     "raison_urgence": "Produit cassé et client en colère.",
     "resume_fr": "Le client a reçu un produit cassé et demande un remboursement.",
-    "resume_darija": "الكليان وصلو المنتوج مكسّر وحاب يردولو دراهمو.",
     "autre_commande": None,
     "incoherences": [],
 }
