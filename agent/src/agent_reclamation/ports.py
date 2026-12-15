@@ -25,6 +25,8 @@ class Reclamations(Protocol):
 class AnalyseCoutee:
     analyse: Analyse
     cout_usd: float
+    jetons: int = 0
+    """Jetons consommés (entrée + sortie + réflexion)."""
 
 
 class Analyseur(Protocol):

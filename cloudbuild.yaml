@@ -1,11 +1,12 @@
-# Pipeline de l'agent : chaque push sur main → lint, tests, image étiquetée par le commit,
-# déploiement sur Cloud Run. Une étape en échec arrête tout : la production ne change pas.
+# Pipeline de l'agent : chaque push sur main → lint, tests, évaluation du golden set, image
+# étiquetée par le commit, déploiement sur Cloud Run. Une étape en échec arrête tout : la production ne change pas.
 # Déclencheur et compte de service : infra/pipeline.tf.
 
 substitutions:
   _REGION: europe-west1
   _SERVICE: agent-reclamation
   _IMAGE: europe-west1-docker.pkg.dev/${PROJECT_ID}/agent-reclamation/agent-reclamation
+  _MODELE: gemini-2.5-flash  # remplacé par le déclencheur : le modèle de production
 
 steps:
   - id: qualite
@@ -18,6 +19,31 @@ steps:
         uv run ruff check . &&
         uv run ruff format --check . &&
         uv run pytest -q
+
+  # Golden set joué 3 fois avec le vrai Gemini, jugé, noté (RG-E1 à RG-E10). Écrit le rapport
+  # et le verdict sans échouer : l'étape suivante publie le rapport, puis arrête tout si échec.
+  - id: evaluation
+    name: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    env:
+      - GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
+      - AGENT_COMMIT=${SHORT_SHA}
+      - AGENT_MODELE=${_MODELE}
+    entrypoint: sh
+    args:
+      - -c
+      - uv run --frozen bazar-eval golden --sortie /workspace/rapport
+
+  - id: rapport
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        gcloud storage cp /workspace/rapport/rapport.html \
+          gs://${PROJECT_ID}-agent-evaluation/rapports/${SHORT_SHA}/rapport.html
+        echo "Rapport : https://storage.cloud.google.com/${PROJECT_ID}-agent-evaluation/rapports/${SHORT_SHA}/rapport.html"
+        test "$(cat /workspace/rapport/verdict)" = reussie || {
+          echo "Évaluation en échec : déploiement bloqué."; exit 1; }
 
   - id: image
     name: gcr.io/cloud-builders/docker
@@ -45,5 +71,6 @@ steps:
 images:
   - ${_IMAGE}:${SHORT_SHA}
 
+timeout: 1800s
 options:
   logging: CLOUD_LOGGING_ONLY

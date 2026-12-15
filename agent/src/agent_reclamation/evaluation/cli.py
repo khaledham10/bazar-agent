@@ -2,6 +2,7 @@
 
 bazar-eval gabarit [COMMANDE ...]           → eval/corrige.yaml, à corriger à la main
 bazar-eval rejeu --modeles M1 M2            → eval/rapports/<date>.md (+ fiches produites)
+bazar-eval golden [--modeles M ...]         → golden set joué, jugé, noté ; rapport HTML et verdict
 """
 
 import argparse
@@ -17,8 +18,10 @@ from google.cloud import firestore
 
 from agent_reclamation.config import Reglages
 from agent_reclamation.contexte import Contexte
+from agent_reclamation.evaluation import campagne, golden, rapport_html
 from agent_reclamation.evaluation.mesure import CHAMPS, mesurer, rapport_markdown
 from agent_reclamation.evaluation.rejeu import HistoriqueChat, ReclamationsRejeu, rejouer
+from agent_reclamation.evaluation.scores import Seuils
 from agent_reclamation.graphe.construction import construire_graphe
 from agent_reclamation.llm import clients
 from agent_reclamation.modeles.reclamation import Reclamation
@@ -41,6 +44,10 @@ def main() -> None:
     gabarit.add_argument("--ecraser", action="store_true")
     rejeu = commandes.add_parser("rejeu", help="rejoue le corrigé et écrit le rapport")
     rejeu.add_argument("--modeles", nargs="+", default=["gemini-2.5-flash", "gemini-2.5-pro"])
+    golden = commandes.add_parser("golden", help="évalue le golden set (barrière ou comparaison)")
+    golden.add_argument("--modeles", nargs="+", help="défaut : le modèle de production")
+    golden.add_argument("--candidats", type=Path, help="fichier YAML de modèles à comparer")
+    golden.add_argument("--sortie", type=Path, default=DOSSIER / "rapport-golden")
     arguments = parser.parse_args()
 
     reglages = Reglages.depuis_environnement()
@@ -48,8 +55,32 @@ def main() -> None:
         asyncio.run(
             creer_gabarit(reglages, arguments.reclamations, arguments.modele, arguments.ecraser)
         )
+    elif arguments.commande == "golden":
+        modeles = arguments.modeles or [reglages.modele]
+        if arguments.candidats:
+            candidats = yaml.safe_load(arguments.candidats.read_text(encoding="utf-8"))
+            modeles = list(dict.fromkeys([reglages.modele, *candidats]))
+        asyncio.run(lancer_golden(reglages, modeles, arguments.sortie))
     else:
         asyncio.run(lancer_rejeu(reglages, arguments.modeles))
+
+
+async def lancer_golden(reglages: Reglages, modeles: list[str], sortie: Path) -> None:
+    """Écrit `rapport.html` et `verdict` (`reussie` ou `echec`, pour le premier modèle) : le
+    pipeline publie le rapport puis s'arrête si le verdict est un échec."""
+    cas, seuils, juge = golden.charger(), Seuils.lire(), campagne.juge(reglages)
+    evaluations = []
+    for modele in modeles:
+        contexte = campagne.contexte_evaluation(reglages, modele, BACK_OFFICE)
+        evaluation = await campagne.evaluer(contexte, juge, cas, seuils)
+        evaluations.append(evaluation)
+        scores = " · ".join(f"{nom} {s:.0%}" for nom, s in evaluation.scores.items())
+        print(f"{modele} : {scores} · {'réussie' if evaluation.reussie else 'ÉCHEC'}")
+    titre = "Barrière de qualité" if len(modeles) == 1 else "Comparaison des modèles"
+    sortie.mkdir(parents=True, exist_ok=True)
+    (sortie / "rapport.html").write_text(rapport_html.rapport(evaluations, titre), encoding="utf-8")
+    (sortie / "verdict").write_text("reussie" if evaluations[0].reussie else "echec")
+    print(f"Rapport : {sortie / 'rapport.html'}")
 
 
 async def produire(reglages: Reglages, modele: str, reclamations: list[Reclamation]):

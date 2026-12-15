@@ -42,6 +42,11 @@ resource "google_cloudbuild_trigger" "livraison" {
   filename        = "cloudbuild.yaml"
   service_account = google_service_account.pipeline.id
 
+  # L'évaluation teste le modèle de production, celui que Terraform donne au service.
+  substitutions = {
+    _MODELE = var.modele
+  }
+
   github {
     owner = var.github_proprietaire
     name  = var.github_depot

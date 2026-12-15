@@ -116,20 +116,28 @@ Clé LangSmith (une fois, saisie par l'opérateur, jamais écrite ailleurs) :
 fiche écrite. Entrée : `{"reclamation": …}` (exemple : `eval/exemples/reclamation-autre-commande.json`).
 En console : `graphe.ainvoke(..., debug=True)`.
 
-## Mesurer la compréhension
+## Évaluer l'agent (golden set)
 
-Le jeu de référence : ~24 réclamations envoyées dans le chat (8 darija, 8 français, 8 arabe).
+Golden set : `eval/golden/cas.json`, 11 réclamations piégées (fautes, arabizi, vocaux, photos,
+vidéo, injection, contradiction, autre commande, commande introuvable) avec les valeurs
+acceptées, les outils et le chemin attendus, et le critère du juge. Médias dans `eval/golden/medias/`
+et `gs://…-agent-evaluation/golden/`.
+
+Chaque cas est joué **3 fois** ; une vérification est réussie si elle passe **2 fois sur 3** :
+champs fermés, outils appelés, chemin dans le graphe (code), résumé et incohérences (juge
+Gemini 2.5 Pro avec référence, verdict décidé par le code). Seuils : `eval/seuils.yaml` ; les
+cas `critique` doivent tout réussir.
+
+- **À chaque push** : étape `evaluation` du pipeline ; en échec, rien n'est déployé. Rapport
+  HTML : lien dans le job, `gs://…-agent-evaluation/rapports/<commit>/rapport.html`.
+- **Chaque soir à 18 h** : comparaison du modèle de production et de `eval/candidats.yaml`
+  (qualité, coût, jetons, délai), recommandation du moins cher qui réussit ; rapport dans
+  `gs://…-agent-evaluation/comparaisons/<jour>/`. Aucun changement de modèle automatique.
 
 ```bash
-export GOOGLE_CLOUD_PROJECT=metal-calculus-508111-p8
-uv run bazar-eval gabarit BA-2026-… BA-2026-…   # eval/corrige.yaml pré-rempli : à corriger
-uv run bazar-eval rejeu                          # Flash et Pro → eval/rapports/<date>.md
+uv run bazar-eval golden                                   # modèle de production
+uv run bazar-eval golden --candidats eval/candidats.yaml   # comparaison
 ```
-
-Le rejeu relit l'historique du chat (Firestore `claims` + médias GCS) et n'écrit ni fiche ni
-Pub/Sub. « Commande » juste = bon client et bonne autre commande citée. Seuil du jalon :
-commande ≥ 95 % et problème ≥ 85 % dans chaque langue. Coût : tarifs Vertex AI du
-13/12/2026 et 1 USD = 0,86 € (`agent/src/agent_reclamation/llm/cout.py`).
 
 ## Modèles
 

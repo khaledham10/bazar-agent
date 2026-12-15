@@ -24,13 +24,14 @@ async def reanalyser_media(
     précise, par exemple quand il semble contredire ce que dit le client."""
     message = message_du_media(etat, message_id)
     if message is None:
-        reponse, cout = f"Aucun média pour le message {message_id}.", 0.0
+        reponse, cout, jetons = f"Aucun média pour le message {message_id}.", 0.0, 0
     else:
         resultat = await get_runtime(Contexte).context.analyseur.analyser(message, question)
         lu = resultat.analyse
-        reponse, cout = " ".join(filter(None, [lu.compris, lu.description])), resultat.cout_usd
+        reponse = " ".join(filter(None, [lu.compris, lu.description]))
+        cout, jetons = resultat.cout_usd, resultat.jetons
     retour = ToolMessage(reponse, tool_call_id=tool_call_id)
-    return Command(update={"messages": [retour], "cout_usd": cout})
+    return Command(update={"messages": [retour], "cout_usd": cout, "jetons": jetons})
 
 
 def message_du_media(etat: EtatRedaction, message_id: str) -> Message | None:

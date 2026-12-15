@@ -41,4 +41,4 @@ async def analyser(entree: AAnalyser, runtime: Runtime[Contexte]) -> JsonObject:
         emotion=lu.emotion,
         cout_usd=round(resultat.cout_usd, 5),
     )
-    return {"analyses": [lu], "cout_usd": resultat.cout_usd}
+    return {"analyses": [lu], "cout_usd": resultat.cout_usd, "jetons": resultat.jetons}

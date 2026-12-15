@@ -3,13 +3,13 @@
 ## 1. Golden set
 
 - [x] 1.1 11 cas piégés, médias générés, premier passage (champs 83 %)
-- [ ] 1.2 Bucket `…-agent-evaluation` (Terraform), médias déplacés ; réponses attendues validées par l'utilisateur
+- [x] 1.2 Bucket `…-agent-evaluation` (Terraform), médias déplacés ; réponses attendues validées par l'utilisateur
 
 ## 2. Évaluation
 
-- [ ] 2.1 Vérifications champs, outils, chemin ; 3 passages, majorité ; scores et seuils — tests
-- [ ] 2.2 Juge avec référence, verdict par le code — tests ; calibration contre l'utilisateur
-- [ ] 2.3 Rapport HTML — test
+- [x] 2.1 Vérifications champs, outils, chemin ; 3 passages, majorité ; scores et seuils — tests
+- [ ] 2.2 Juge avec référence, verdict par le code — tests ✓ ; calibration contre l'utilisateur à faire
+- [x] 2.3 Rapport HTML — test
 
 ## 3. Pipeline
 
@@ -18,4 +18,4 @@
 
 ## 4. Docs
 
-- [ ] 4.1 README (évaluation, golden set, rapports), architecture
+- [x] 4.1 README (évaluation, golden set, rapports), architecture

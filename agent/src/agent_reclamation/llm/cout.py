@@ -16,6 +16,7 @@ class Tarif:
 
 TARIFS_USD_PAR_MILLION = {
     "gemini-2.5-flash": Tarif(entree=0.30, entree_audio=1.00, sortie=2.50),
+    "gemini-2.5-flash-lite": Tarif(entree=0.10, entree_audio=0.30, sortie=0.40),
     "gemini-2.5-pro": Tarif(entree=1.25, entree_audio=1.25, sortie=10.00),
 }
 EUR_PAR_USD = 0.86

@@ -42,6 +42,7 @@ async def rediger_fiche(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
             "reclamation": etat["reclamation"],
             "analyses": etat["analyses"],
             "cout_usd": 0.0,
+            "jetons": 0,
         },
         context=contexte,
         # Un tour = le modèle puis ses outils ; +1 pour la fiche.
@@ -49,8 +50,9 @@ async def rediger_fiche(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
     )
     reponses = [m for m in fin["messages"] if isinstance(m, AIMessage)]
     cout = fin["cout_usd"] + sum(cout_message(m, contexte.version.modele) for m in reponses)
+    jetons = fin["jetons"] + sum((m.usage_metadata or {}).get("total_tokens", 0) for m in reponses)
     journal.info(logger, "fiche rédigée", appels_modele=len(reponses), cout_usd=round(cout, 5))
-    return {"fiche_redigee": fin["structured_response"], "cout_usd": cout}
+    return {"fiche_redigee": fin["structured_response"], "cout_usd": cout, "jetons": jetons}
 
 
 def dossier(etat: Etat) -> JsonObject:

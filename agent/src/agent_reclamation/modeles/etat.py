@@ -24,6 +24,8 @@ class Etat(TypedDict):
     analyses: Annotated[list[Analyse], operator.add]
     """Analyses de ce passage ; les nœuds d'analyse parallèles y ajoutent chacun la leur."""
     cout_usd: Annotated[float, operator.add]
+    jetons: Annotated[int, operator.add]
+    """Jetons consommés par tous les appels au modèle de la réclamation."""
     commande_info: NotRequired[CommandeInfo]
     fiche_redigee: NotRequired[FicheModele]
     """Ce que l'agent a rédigé ; `enregistrer` le complète avec le back-office."""
@@ -37,3 +39,4 @@ class EtatRedaction(AgentState):
     reclamation: Reclamation
     analyses: list[Analyse]
     cout_usd: Annotated[float, operator.add]
+    jetons: Annotated[int, operator.add]

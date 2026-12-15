@@ -1,0 +1,6 @@
+# Seuils de la barrière de qualité (RG-E8). Les relever par commit à mesure que l'agent progresse.
+passages: 3        # chaque cas joué 3 fois ; vérification réussie si ≥ 2 fois sur 3 (RG-E6)
+champs: 0.80
+outils: 1.00
+chemin: 1.00
+juge: 0.80

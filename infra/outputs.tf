@@ -15,3 +15,8 @@ output "declencheur" {
   description = "Déclencheur Cloud Build du pipeline."
   value       = google_cloudbuild_trigger.livraison.name
 }
+
+output "bucket_evaluation" {
+  description = "Médias du golden set et rapports d'évaluation."
+  value       = google_storage_bucket.evaluation.name
+}

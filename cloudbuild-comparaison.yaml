@@ -1,0 +1,35 @@
+# Comparaison du soir (RG-E12, RG-E13) : le golden set joué avec le modèle de production et
+# chaque candidat de eval/candidats.yaml ; rapport avec recommandation. Ne déploie rien.
+# Lancé à 18 h (Europe/Paris) par Cloud Scheduler (infra/evaluation.tf).
+
+substitutions:
+  _MODELE: gemini-2.5-flash  # remplacé par le déclencheur : le modèle de production
+
+steps:
+  - id: comparaison
+    name: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    env:
+      - GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
+      - AGENT_COMMIT=${SHORT_SHA}
+      - AGENT_MODELE=${_MODELE}
+    entrypoint: sh
+    args:
+      - -c
+      - >-
+        uv run --frozen bazar-eval golden --candidats eval/candidats.yaml
+        --sortie /workspace/rapport
+
+  - id: rapport
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        JOUR=$(date +%Y-%m-%d)
+        gcloud storage cp /workspace/rapport/rapport.html \
+          gs://${PROJECT_ID}-agent-evaluation/comparaisons/$${JOUR}/rapport.html
+        echo "Rapport : https://storage.cloud.google.com/${PROJECT_ID}-agent-evaluation/comparaisons/$${JOUR}/rapport.html"
+
+timeout: 3600s
+options:
+  logging: CLOUD_LOGGING_ONLY

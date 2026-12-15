@@ -41,7 +41,9 @@ class GeminiAnalyseur:
             logger.warning("média refusé par Gemini (%s) : %s", message.id, error)
             return AnalyseCoutee(analyse(message, ILLISIBLE, self._modele), 0.0)
         modele_lu = AnalyseModele.model_validate(json.loads(reponse.text))
-        return AnalyseCoutee(analyse(message, modele_lu, self._modele), self._cout(reponse))
+        return AnalyseCoutee(
+            analyse(message, modele_lu, self._modele), self._cout(reponse), jetons(reponse)
+        )
 
     def _config(self, message: Message) -> types.GenerateContentConfig:
         video = message.type == TypeMessage.VIDEO
@@ -66,6 +68,17 @@ class GeminiAnalyseur:
         )
         sortie = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
         return cout_usd(self._modele, usage.prompt_token_count or 0, audio, sortie)
+
+
+def jetons(reponse: types.GenerateContentResponse) -> int:
+    usage = reponse.usage_metadata
+    if usage is None:
+        return 0
+    return (
+        (usage.prompt_token_count or 0)
+        + (usage.candidates_token_count or 0)
+        + (usage.thoughts_token_count or 0)
+    )
 
 
 def contenu(message: Message, question: str | None) -> list[types.Part]:
