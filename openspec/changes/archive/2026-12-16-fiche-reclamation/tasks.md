@@ -31,4 +31,4 @@
 ## 5. Mesure
 
 - [x] 5.1 `bazar-eval` : gabarit du corrigé, rejeu sans effet de bord, rapport — tests
-- [ ] 5.2 Jeu de 24 réclamations (utilisateur), rapport Flash vs Pro versionné — seuils lus
+- [x] 5.2 Jeu de 24 réclamations (utilisateur), rapport Flash vs Pro versionné — seuils lus — remplacé par le golden set (11 cas, juge calibré) et la comparaison des modèles chaque soir ; Pro écarté (coût)
