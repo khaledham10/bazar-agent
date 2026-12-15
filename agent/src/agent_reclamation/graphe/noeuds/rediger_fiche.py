@@ -62,15 +62,18 @@ def dossier(etat: Etat) -> JsonObject:
         [*reclamation.analyses_existantes, *etat["analyses"]], key=lambda a: a.envoye_a
     )
     info = etat.get("commande_info")
+    # Légende écrite d'un média : l'analyse peut en omettre une partie, on la donne telle quelle.
+    textes = {m.id: m.texte for m in reclamation.messages if m.texte and m.media}
     return {
         "commande": reclamation.commande,
         "back_office": info.model_dump(mode="json") if info else None,
-        "messages": [pour_lecture(analyse) for analyse in analyses],
+        "messages": [pour_lecture(a, textes.get(a.message_id)) for a in analyses],
     }
 
 
-def pour_lecture(analyse: Analyse) -> JsonObject:
-    """Une analyse sans ce qui ne sert pas au modèle (coût, lien du média), date lisible."""
+def pour_lecture(analyse: Analyse, texte: str | None = None) -> JsonObject:
+    """Une analyse sans ce qui ne sert pas au modèle (coût, lien du média), date lisible, et la
+    légende écrite par le client tel quelle (instructions glissées, détails)."""
     envoye = datetime.fromtimestamp(analyse.envoye_a / 1000, UTC).isoformat(timespec="minutes")
     champs = analyse.model_dump(
         mode="json",
@@ -85,7 +88,7 @@ def pour_lecture(analyse: Analyse) -> JsonObject:
             "description",
         },
     )
-    return {"envoye_le": envoye, **champs}
+    return {"envoye_le": envoye, **champs, **({"texte_du_client": texte} if texte else {})}
 
 
 def cout_message(message: AIMessage, nom_modele: str) -> float:

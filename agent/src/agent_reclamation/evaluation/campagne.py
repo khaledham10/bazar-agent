@@ -15,7 +15,7 @@ from agent_reclamation.graphe.construction import construire_graphe
 from agent_reclamation.llm import clients
 from agent_reclamation.modeles.version import Version
 
-MODELE_JUGE = "gemini-3.1-pro-preview"
+MODELE_JUGE = "gemini-3-flash-preview"
 """Autre génération que l'agent (2.5) ; préversion servie seulement en région `global`."""
 REGION_JUGE = "global"
 CONCURRENCE = 6
@@ -33,7 +33,9 @@ async def evaluer(
             if passage.fiche is None:
                 return passage, None
             try:
-                avis = await juge.juger(passage.fiche, un.attendu.juge, un.attendu.incoherence)
+                avis = await juge.juger(
+                    passage.fiche, un.attendu.juge, un.attendu.incoherence, passage.entrees or {}
+                )
             except Exception:  # un juge en panne compte comme un échec du juge
                 avis = None
             return passage, avis

@@ -151,7 +151,7 @@ async def test_trop_de_tours_echec_sans_confirmation() -> None:
 @pytest.mark.parametrize(
     ("type_", "noeud"),
     [
-        ("text", "analyser_texte"),
+        ("text", "lire_texte"),
         ("audio", "analyser_audio"),
         ("image", "analyser_image"),
         ("video", "analyser_video"),

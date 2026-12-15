@@ -50,7 +50,7 @@ POST /passages ─► passage (Python) : tant que la file n'est pas vide, lire u
                  ─► une exécution du graphe par réclamation, 4 à la fois
 
 graphe d'une réclamation :
-   recevoir ─► router ─Send─► analyser_texte | audio | image | video | document   (parallèle, reducer)
+   recevoir ─► router ─Send─► lire_texte (sans modèle) | analyser_audio | image | video | document   (parallèle, reducer)
           ─► lire_commande ─► rediger_fiche (agent create_agent : outils lire_commande,
              reanalyser_media, puis fiche FicheModele) ─► enregistrer ─► confirmer
 ```
@@ -125,7 +125,7 @@ et `gs://…-agent-evaluation/golden/`.
 
 Chaque cas est joué **3 fois** ; une vérification est réussie si elle passe **2 fois sur 3** :
 champs fermés, outils appelés, chemin dans le graphe (code), résumé et incohérences (juge
-Gemini 3.1 Pro en préversion, région `global`, avec référence ; verdict décidé par le code). Seuils : `eval/seuils.yaml` ; les
+Gemini 3 Flash en préversion, région `global`, avec référence ; verdict décidé par le code). Seuils : `eval/seuils.yaml` ; les
 cas `critique` doivent tout réussir.
 
 - **À chaque push** : étape `evaluation` du pipeline ; en échec, rien n'est déployé. Rapport
@@ -142,4 +142,4 @@ uv run bazar-eval golden --candidats eval/candidats.yaml   # comparaison
 ## Modèles
 
 En `europe-west1`, seuls Gemini 2.5 Flash et 2.5 Pro répondent (vérifié le 13/12/2026) ; les
-versions plus récentes ne sont disponibles qu'en `global` (le juge, Gemini 3.1 Pro, y tourne).
+versions plus récentes ne sont disponibles qu'en `global` (le juge, Gemini 3 Flash, y tourne).

@@ -1,6 +1,6 @@
 """Plan du graphe d'une réclamation : seulement les nœuds et les arêtes.
 
-    recevoir ─► router ─Send─► analyser_texte | audio | image | video | document
+    recevoir ─► router ─Send─► lire_texte (sans modèle) | analyser_audio | image | video | document
              (parallèle, reducer)
     ─► lire_commande ─► rediger_fiche (agent : outils puis fiche) ─► enregistrer ─► confirmer
 

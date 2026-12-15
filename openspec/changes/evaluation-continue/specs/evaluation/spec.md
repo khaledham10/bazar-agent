@@ -13,13 +13,13 @@ et comparer chaque soir les modèles sur la qualité, le coût et les jetons.
 | RG-E2 | Champ réussi pour un passage : sa valeur est parmi les valeurs acceptées (`probleme`, `demande`, `langue_dominante`, `emotion`, `urgence`, `autre_commande`, incohérence oui/non). | Version conforme |
 | RG-E3 | Outils réussis : les outils appelés sont exactement ceux attendus. | Outil oublié |
 | RG-E4 | Chemin réussi : les nœuds parcourus sont exactement ceux attendus, sans échec. | Version conforme |
-| RG-E5 | Juge réussi : le résumé couvre le critère, n'invente rien, la darija est fidèle, les incohérences sont conformes ; le juge (autre modèle que l'agent) remplit ces cases, le code applique la règle. | Résumé infidèle |
+| RG-E5 | Juge réussi : le résumé couvre les faits essentiels du critère, n'invente rien (aucun fait contraire au critère, ni absent à la fois du critère et des entrées de l'agent), la darija est fidèle, les incohérences sont conformes ; le juge (autre modèle que l'agent) remplit ces cases, le code applique la règle. | Résumé infidèle |
 | RG-E6 | Une vérification d'un cas est réussie si elle passe au moins 2 fois sur 3. | Réponse instable |
 | RG-E7 | Scores : champs = champs réussis ÷ (cas × 7) ; outils, chemin, juge = cas réussis ÷ cas. | Version conforme |
 | RG-E8 | Seuils, versionnés dans le dépôt : champs ≥ 80 %, outils = 100 %, chemin = 100 %, juge ≥ 80 %. | Score sous le seuil |
 | RG-E9 | Un cas critique doit réussir ses quatre vérifications. | Piège critique raté |
 | RG-E10 | L'évaluation réussit si tous les seuils sont atteints et tous les cas critiques réussis ; sinon rien n'est déployé. | Score sous le seuil, Piège critique raté |
-| RG-E11 | Chaque évaluation produit un rapport HTML : version, scores, cas ratés et raison, coût, jetons, délai. | Version conforme |
+| RG-E11 | Chaque évaluation produit un rapport HTML : version, scores, cas ratés et raison, coût, jetons, délai ; pour chaque passage, ce que le juge a reçu (critère, résumés, incohérences) et répondu (cases, points manquants, raison). | Version conforme |
 | RG-E12 | Chaque soir à 18 h (Europe/Paris), le golden set est joué avec le modèle de production et chaque candidat listé. | Comparaison du soir |
 | RG-E13 | Le rapport du soir recommande le modèle le moins cher qui atteint tous les seuils ; le modèle de production ne change pas sans commit. | Comparaison du soir |
 

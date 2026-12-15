@@ -1,4 +1,6 @@
-"""Nœuds `analyser_<type>` : une analyse Gemini par nouveau message, lancés en parallèle."""
+"""Nœuds `analyser_<type>` : une analyse Gemini par nouveau média, lancés en parallèle.
+Un message écrit n'est pas analysé (`lire_texte`) : son texte est rangé tel quel, l'agent qui
+rédige la fiche le lit directement ; une reformulation pourrait en perdre une partie."""
 
 import logging
 from typing import TypedDict
@@ -7,6 +9,7 @@ from langgraph.runtime import Runtime
 
 from agent_reclamation import journal
 from agent_reclamation.contexte import Contexte
+from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.reclamation import Message
 from agent_reclamation.modeles.valeurs import TypeMessage
 from agent_reclamation.typage import JsonObject
@@ -14,7 +17,7 @@ from agent_reclamation.typage import JsonObject
 logger = logging.getLogger(__name__)
 
 NOEUD_PAR_TYPE = {
-    TypeMessage.TEXTE: "analyser_texte",
+    TypeMessage.TEXTE: "lire_texte",
     TypeMessage.AUDIO: "analyser_audio",
     TypeMessage.IMAGE: "analyser_image",
     TypeMessage.VIDEO: "analyser_video",
@@ -28,8 +31,24 @@ class AAnalyser(TypedDict):
     message: Message
 
 
+def texte_lu(message: Message) -> Analyse:
+    """Un message écrit rangé comme une analyse, sans appel au modèle : `compris` est le texte."""
+    return Analyse(
+        lisible=True,
+        langue=None,
+        compris=message.texte or "",
+        message_id=message.id,
+        type=message.type,
+        envoye_a=message.envoye_a,
+        modele="aucun",
+    )
+
+
 async def analyser(entree: AAnalyser, runtime: Runtime[Contexte]) -> JsonObject:
-    resultat = await runtime.context.analyseur.analyser(entree["message"])
+    message = entree["message"]
+    if message.type == TypeMessage.TEXTE:
+        return {"analyses": [texte_lu(message)]}
+    resultat = await runtime.context.analyseur.analyser(message)
     lu = resultat.analyse
     journal.info(
         logger,

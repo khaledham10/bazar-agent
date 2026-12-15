@@ -25,11 +25,15 @@ flowchart LR
   `gs://…-agent-evaluation/golden/` (sans expiration). Cas synthétiques assumés (voix et images
   générées) ; les vraies conversations du chat s'y ajouteront.
 - **Exécution** : même graphe, contexte de rejeu (rien d'écrit, rien de confirmé) ; chemin lu
-  par `astream(stream_mode="updates")`, outils par un callback `on_tool_start`.
-- **Juge** : Gemini 3.1 Pro (préversion, région `global`), autre génération que l'agent
+  par `astream(stream_mode="updates")`, outils (et leurs résultats) par un callback
+  `on_tool_start`/`on_tool_end` ; entrées de l'agent (dossier lu par `rediger_fiche` + résultats
+  des outils) relevées pour le juge.
+- **Juge** : Gemini 3 Flash (préversion ; Pro écarté pour son coût, région `global`), autre génération que l'agent
   (Gemini 2.5) ; température 0, sortie structurée (`couvre_le_critere`,
-  `points_manquants`, `invention`, `darija_fidele`, `incoherences_conformes`, `raison`) ; texte
-  seulement. Calibré une fois contre les verdicts de l'utilisateur (≥ 10/11 d'accord).
+  `points_manquants`, `invention`, `darija_fidele`, `incoherences_conformes`, `raison`) ; reçoit
+  le critère, les entrées de l'agent (texte, pas les médias) et les textes de la fiche ; le
+  critère prime sur les entrées. Invention = fait contraire au critère ou absent du critère et
+  des entrées. Calibré une fois contre les verdicts de l'utilisateur (≥ 10/11 d'accord).
 - **Seuils** `eval/seuils.yaml` ; champs à 80 % au départ (premier passage 83 %), remontés par
   commit. Cas critiques : 04, 06, 07, 08.
 - **Pipeline** : étape `evaluation` après `qualite` ; code de sortie 1 sous les seuils.

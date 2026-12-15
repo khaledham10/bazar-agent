@@ -29,7 +29,8 @@ sequenceDiagram
 ```
 
 Un seul graphe, une réclamation par exécution, état `Etat` : router `Send` par message reçu
-(`recus`) vers `analyser_texte|audio|image|video|document` → reducer `operator.add` sur
+(`recus`) vers `lire_texte` (texte rangé tel quel, sans modèle : l'agent le lit directement)
+ou `analyser_audio|image|video|document` → reducer `operator.add` sur
 `analyses` → `lire_commande` → `rediger_fiche` ⇄ `outils` → `enregistrer` → `confirmer` → END.
 
 Autour du graphe, `query()` en Python : `lire` les paquets, puis une exécution du graphe par
