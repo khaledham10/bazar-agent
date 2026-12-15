@@ -31,7 +31,7 @@ steps:
     entrypoint: sh
     args:
       - -c
-      - uv run --frozen bazar-eval golden --sortie /workspace/rapport
+      - uv run --frozen --package agent-reclamation bazar-eval golden --sortie /workspace/rapport
 
   - id: rapport
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim

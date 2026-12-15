@@ -16,7 +16,7 @@ steps:
     args:
       - -c
       - >-
-        uv run --frozen bazar-eval golden --candidats eval/candidats.yaml
+        uv run --frozen --package agent-reclamation bazar-eval golden --candidats eval/candidats.yaml
         --sortie /workspace/rapport
 
   - id: rapport
