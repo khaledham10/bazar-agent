@@ -1,0 +1,21 @@
+# Tâches
+
+## 1. Golden set
+
+- [x] 1.1 11 cas piégés, médias générés, premier passage (champs 83 %)
+- [ ] 1.2 Bucket `…-agent-evaluation` (Terraform), médias déplacés ; réponses attendues validées par l'utilisateur
+
+## 2. Évaluation
+
+- [ ] 2.1 Vérifications champs, outils, chemin ; 3 passages, majorité ; scores et seuils — tests
+- [ ] 2.2 Juge avec référence, verdict par le code — tests ; calibration contre l'utilisateur
+- [ ] 2.3 Rapport HTML — test
+
+## 3. Pipeline
+
+- [ ] 3.1 Étape `evaluation` dans `cloudbuild.yaml`, droits du compte — commit sous le seuil bloqué, commit conforme déployé, lien du rapport dans le job
+- [ ] 3.2 Comparaison du soir : `cloudbuild-comparaison.yaml`, candidats, Cloud Scheduler 18 h — un passage manuel, rapport lu
+
+## 4. Docs
+
+- [ ] 4.1 README (évaluation, golden set, rapports), architecture

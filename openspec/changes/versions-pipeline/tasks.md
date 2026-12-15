@@ -10,7 +10,7 @@
 - [x] 2.1 Application GitHub Cloud Build installée par l'utilisateur (console)
 - [x] 2.2 Terraform : compte `agent-pipeline` et ses droits, déclencheur sur `main` (importé), nettoyage des images — plan relu, apply
 - [x] 2.3 `cloudbuild.yaml` : lint, format, tests, build, push, déploiement ; `ci.yml` supprimé
-- [ ] 2.4 Push réussi → révision déployée, `/sante` donne le commit ; déclencheur lancé à la main sur une branche d’essai au test cassé → rien de déployé
+- [x] 2.4 Push réussi → révision déployée, `/sante` donne le commit ; déclencheur lancé à la main sur une branche d’essai au test cassé → rien de déployé
 
 ## 3. Docs
 
