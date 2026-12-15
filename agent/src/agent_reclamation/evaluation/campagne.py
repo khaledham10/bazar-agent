@@ -15,7 +15,9 @@ from agent_reclamation.graphe.construction import construire_graphe
 from agent_reclamation.llm import clients
 from agent_reclamation.modeles.version import Version
 
-MODELE_JUGE = "gemini-2.5-pro"
+MODELE_JUGE = "gemini-3.1-pro-preview"
+"""Autre génération que l'agent (2.5) ; préversion servie seulement en région `global`."""
+REGION_JUGE = "global"
 CONCURRENCE = 6
 
 
@@ -56,4 +58,4 @@ def contexte_evaluation(reglages: Reglages, modele: str, back_office: str) -> Co
 
 
 def juge(reglages: Reglages) -> Juge:
-    return Juge(clients.modele_chat(reglages, MODELE_JUGE))
+    return Juge(clients.modele_chat(reglages, MODELE_JUGE, REGION_JUGE))

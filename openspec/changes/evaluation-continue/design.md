@@ -26,7 +26,8 @@ flowchart LR
   générées) ; les vraies conversations du chat s'y ajouteront.
 - **Exécution** : même graphe, contexte de rejeu (rien d'écrit, rien de confirmé) ; chemin lu
   par `astream(stream_mode="updates")`, outils par un callback `on_tool_start`.
-- **Juge** : Gemini 2.5 Pro, température 0, sortie structurée (`couvre_le_critere`,
+- **Juge** : Gemini 3.1 Pro (préversion, région `global`), autre génération que l'agent
+  (Gemini 2.5) ; température 0, sortie structurée (`couvre_le_critere`,
   `points_manquants`, `invention`, `darija_fidele`, `incoherences_conformes`, `raison`) ; texte
   seulement. Calibré une fois contre les verdicts de l'utilisateur (≥ 10/11 d'accord).
 - **Seuils** `eval/seuils.yaml` ; champs à 80 % au départ (premier passage 83 %), remontés par
@@ -45,4 +46,6 @@ flowchart LR
 - [Cas synthétiques, voix générées] → moins réalistes que de vrais vocaux ; complétés par des
   conversations réelles.
 - [Juge LLM qui se trompe] → calibration, règle de verdict appliquée par le code.
+- [Juge en préversion, servi en `global` (hors UE possible)] → jeu synthétique, sans donnée
+  client ; repasser sur une version stable dès qu'elle existe.
 - [Pipeline plus long (~5 min) et payant] → accepté ; 3 passages en parallèle.

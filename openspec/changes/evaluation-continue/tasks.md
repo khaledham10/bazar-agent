@@ -13,8 +13,8 @@
 
 ## 3. Pipeline
 
-- [ ] 3.1 Étape `evaluation` dans `cloudbuild.yaml`, droits du compte — commit sous le seuil bloqué, commit conforme déployé, lien du rapport dans le job
-- [ ] 3.2 Comparaison du soir : `cloudbuild-comparaison.yaml`, candidats, Cloud Scheduler 18 h — un passage manuel, rapport lu
+- [ ] 3.1 Étape `evaluation` dans `cloudbuild.yaml`, droits du compte — commit sous le seuil bloqué ✓ (14af255), lien du rapport dans le job ✓ ; commit conforme déployé : à faire (agent sous le seuil)
+- [x] 3.2 Comparaison du soir : `cloudbuild-comparaison.yaml`, candidats, Cloud Scheduler 18 h — un passage manuel, rapport lu
 
 ## 4. Docs
 

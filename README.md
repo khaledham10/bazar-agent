@@ -125,7 +125,7 @@ et `gs://…-agent-evaluation/golden/`.
 
 Chaque cas est joué **3 fois** ; une vérification est réussie si elle passe **2 fois sur 3** :
 champs fermés, outils appelés, chemin dans le graphe (code), résumé et incohérences (juge
-Gemini 2.5 Pro avec référence, verdict décidé par le code). Seuils : `eval/seuils.yaml` ; les
+Gemini 3.1 Pro en préversion, région `global`, avec référence ; verdict décidé par le code). Seuils : `eval/seuils.yaml` ; les
 cas `critique` doivent tout réussir.
 
 - **À chaque push** : étape `evaluation` du pipeline ; en échec, rien n'est déployé. Rapport
@@ -142,4 +142,4 @@ uv run bazar-eval golden --candidats eval/candidats.yaml   # comparaison
 ## Modèles
 
 En `europe-west1`, seuls Gemini 2.5 Flash et 2.5 Pro répondent (vérifié le 13/12/2026) ; les
-versions plus récentes ne sont disponibles qu'en `global`.
+versions plus récentes ne sont disponibles qu'en `global` (le juge, Gemini 3.1 Pro, y tourne).
