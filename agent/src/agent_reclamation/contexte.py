@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from langchain_core.language_models import BaseChatModel
 
+from agent_reclamation.modeles.version import Version
 from agent_reclamation.ports import Analyseur, Reclamations
 
 
@@ -13,5 +14,5 @@ class Contexte:
     reclamations: Reclamations
     analyseur: Analyseur
     modele_chat: BaseChatModel
-    nom_modele: str
+    version: Version
     max_tours: int = 3

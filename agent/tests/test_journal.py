@@ -7,6 +7,7 @@ from agent_reclamation import journal
 from agent_reclamation.passage import passage, trace
 
 from doubles_agent import (
+    VERSION,
     AnalyseurSimule,
     ReclamationsEnMemoire,
     appel_fiche,
@@ -67,12 +68,15 @@ def test_une_ligne_par_etape_dans_l_ordre() -> None:
     assert termine["severity"] == "INFO"
 
 
-def test_trace_langsmith_porte_les_identifiants_des_journaux() -> None:
+def test_trace_langsmith_porte_identifiants_et_version() -> None:
     with journal.identifiants(passage_id="p1", commande="BA-2026-000003"):
-        config = trace(reclamation([message("m", "text", 1)]))
+        config = trace(reclamation([message("m", "text", 1)]), VERSION)
 
     assert config["run_name"] == "reclamation BA-2026-000003"
     assert config["metadata"] == {
         "passage_id": "p1",
         "commande": "BA-2026-000003",
+        "commit": "abc1234",
+        "modele": "gemini-2.5-flash",
     }
+    assert "commit:abc1234" in config["tags"]

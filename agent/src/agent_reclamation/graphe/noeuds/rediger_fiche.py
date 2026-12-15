@@ -48,7 +48,7 @@ async def rediger_fiche(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
         config={"recursion_limit": 2 * contexte.max_tours + 1},
     )
     reponses = [m for m in fin["messages"] if isinstance(m, AIMessage)]
-    cout = fin["cout_usd"] + sum(cout_message(m, contexte.nom_modele) for m in reponses)
+    cout = fin["cout_usd"] + sum(cout_message(m, contexte.version.modele) for m in reponses)
     journal.info(logger, "fiche rédigée", appels_modele=len(reponses), cout_usd=round(cout, 5))
     return {"fiche_redigee": fin["structured_response"], "cout_usd": cout}
 

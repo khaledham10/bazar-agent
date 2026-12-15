@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.valeurs import Demande, Emotion, Langue, Probleme, Urgence
+from agent_reclamation.modeles.version import Version
 
 
 class FicheModele(BaseModel):
@@ -39,6 +40,7 @@ class Fiche(FicheModele):
     client: str | None
     statut_commande: str | None
     nb_messages: int
-    modele: str
+    version: Version
+    """Version de l'agent qui a rédigé la fiche."""
     analyses: list[Analyse] = Field(default_factory=list)
     """Toutes les analyses de la réclamation, dans l'ordre d'envoi."""

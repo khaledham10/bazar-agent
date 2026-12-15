@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Image de l'agent de réclamation, pour Cloud Run.
-#   docker build --platform linux/amd64 -t agent-reclamation .
+#   construite par le pipeline Cloud Build (cloudbuild.yaml), étiquetée par le commit.
 
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS build
 
@@ -21,8 +21,11 @@ RUN useradd --create-home --uid 1000 app
 WORKDIR /srv
 COPY --from=build /srv/.venv /srv/.venv
 
+# Commit du code, inscrit par le pipeline : la version de l'agent (avec le modèle).
+ARG AGENT_COMMIT=local
 ENV PATH="/srv/.venv/bin:$PATH" \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    AGENT_COMMIT=$AGENT_COMMIT
 
 USER app
 EXPOSE 8080

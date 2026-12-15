@@ -8,6 +8,7 @@ from agent_reclamation import journal
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.modeles.etat import Etat
 from agent_reclamation.modeles.fiche import Fiche
+from agent_reclamation.modeles.version import Version
 from agent_reclamation.typage import JsonObject
 
 logger = logging.getLogger(__name__)
@@ -16,7 +17,7 @@ COMMANDE_INTROUVABLE = "Commande introuvable dans le back-office."
 
 
 async def enregistrer(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
-    fiche = fiche_finale(etat, runtime.context.nom_modele)
+    fiche = fiche_finale(etat, runtime.context.version)
     await runtime.context.reclamations.enregistrer(fiche)
     journal.info(
         logger,
@@ -29,7 +30,7 @@ async def enregistrer(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
     return {"fiche": fiche}
 
 
-def fiche_finale(etat: Etat, nom_modele: str) -> Fiche:
+def fiche_finale(etat: Etat, version: Version) -> Fiche:
     redigee = etat["fiche_redigee"]
     reclamation = etat["reclamation"]
     info = etat.get("commande_info")
@@ -47,6 +48,6 @@ def fiche_finale(etat: Etat, nom_modele: str) -> Fiche:
         client=info.client if info else None,
         statut_commande=info.statut if info else None,
         nb_messages=len(analyses),
-        modele=nom_modele,
+        version=version,
         analyses=analyses,
     )

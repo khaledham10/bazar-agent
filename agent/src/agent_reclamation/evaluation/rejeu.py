@@ -83,7 +83,7 @@ class Execution:
 
 
 async def rejouer(graphe, contexte: Contexte, reclamation: Reclamation) -> Execution:
-    modele = contexte.nom_modele
+    modele = contexte.version.modele
     debut = time.monotonic()
     try:
         fin = await graphe.ainvoke(Entree(reclamation=reclamation), context=contexte)

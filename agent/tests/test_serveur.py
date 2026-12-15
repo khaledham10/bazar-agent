@@ -6,7 +6,7 @@ from agent_reclamation.config import Reglages
 
 from doubles_agent import ReclamationsEnMemoire, contexte, message, reclamation
 
-REGLAGES = Reglages(project_id="metal-calculus-508111-p8")
+REGLAGES = Reglages(project_id="metal-calculus-508111-p8", commit="abc1234")
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_sante_ne_lit_rien(depot) -> None:
     assert reponse.json() == {
         "pret": True,
         "projet": "metal-calculus-508111-p8",
-        "modele": "gemini-2.5-flash",
+        "version": {"commit": "abc1234", "modele": "gemini-2.5-flash"},
         "abonnement": "projects/metal-calculus-508111-p8/subscriptions/sub_chat",
     }
     assert depot.confirmes == []

@@ -37,3 +37,15 @@ variable "langsmith_workspace_id" {
   type        = string
   default     = "35bc8496-7cec-41ce-8ff0-7bea5dce8499"
 }
+
+variable "github_proprietaire" {
+  description = "Propriétaire GitHub du dépôt de l'agent."
+  type        = string
+  default     = "khaledham10"
+}
+
+variable "github_depot" {
+  description = "Dépôt GitHub de l'agent (application Cloud Build installée dessus)."
+  type        = string
+  default     = "bazar-agent"
+}

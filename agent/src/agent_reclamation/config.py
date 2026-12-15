@@ -3,6 +3,8 @@
 import os
 from dataclasses import dataclass
 
+from agent_reclamation.modeles.version import Version
+
 
 @dataclass(frozen=True)
 class Reglages:
@@ -12,6 +14,12 @@ class Reglages:
     abonnement: str = "sub_chat"
     back_office_url: str = "https://bazar-ecom-418465047217.europe-west1.run.app"
     max_tours: int = 3
+    commit: str = "local"
+    """Inscrit dans l'image par le pipeline (`AGENT_COMMIT`)."""
+
+    @property
+    def version(self) -> Version:
+        return Version(commit=self.commit, modele=self.modele)
 
     @property
     def chemin_abonnement(self) -> str:
@@ -26,4 +34,5 @@ class Reglages:
             modele=os.environ.get("AGENT_MODELE", cls.modele),
             abonnement=os.environ.get("AGENT_ABONNEMENT", cls.abonnement),
             back_office_url=os.environ.get("AGENT_BACK_OFFICE_URL", cls.back_office_url),
+            commit=os.environ.get("AGENT_COMMIT", cls.commit),
         )

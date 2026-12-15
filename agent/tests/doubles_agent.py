@@ -11,10 +11,12 @@ from agent_reclamation.modeles.commande import CommandeInfo
 from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.modeles.reclamation import Media, Message, Reclamation
 from agent_reclamation.modeles.valeurs import Langue, TypeMessage
+from agent_reclamation.modeles.version import Version
 from agent_reclamation.ports import AnalyseCoutee
 from agent_reclamation.typage import JsonObject
 
 COMMANDE = "BA-2026-000003"
+VERSION = Version(commit="abc1234", modele="gemini-2.5-flash")
 
 FICHE_ABIME = {
     "langue_dominante": "darija",
@@ -35,7 +37,7 @@ FICHE_FINALE = Fiche.model_validate(
         "client": "Alex Munoz",
         "statut_commande": "delivered",
         "nb_messages": 1,
-        "modele": "simule",
+        "version": {"commit": "abc1234", "modele": "gemini-2.5-flash"},
     }
 )
 MUNOZ = CommandeInfo(numero=COMMANDE, trouvee=True, client="Alex Munoz", statut="delivered")
@@ -147,6 +149,6 @@ def contexte(reclamations, analyseur=None, chat=None, **reglages) -> Contexte:
         reclamations=reclamations,
         analyseur=analyseur or AnalyseurSimule(),
         modele_chat=chat or modele(appel_fiche()),
-        nom_modele="gemini-2.5-flash",
+        version=VERSION,
         **reglages,
     )

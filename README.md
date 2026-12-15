@@ -79,16 +79,32 @@ envoie son jeton d'identité (`gcloud auth print-identity-token`).
 
 ## Déployer
 
+**Chaque push sur `main` est livré par le pipeline Cloud Build** (`cloudbuild.yaml`,
+déclencheur `bazar-agent`) : lint, tests, image `agent-reclamation:<commit>`, déploiement
+sur Cloud Run. Une étape en échec arrête tout : la production ne change pas. Rien ne se
+déploie depuis le poste.
+
+**Version de l'agent = commit + modèle** : elle est dans chaque fiche (`version`), chaque trace
+LangSmith (métadonnées `commit`, `modele`) et `GET /sante`.
+
 ```bash
 P=metal-calculus-508111-p8
-cd infra && export GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
-terraform init && terraform plan -out=tfplan && terraform apply tfplan && rm tfplan && cd ..
-
-# Image : construite par Cloud Build (ou en local : docker build --platform linux/amd64 + push)
-IMG=europe-west1-docker.pkg.dev/$P/agent-reclamation/agent-reclamation:$(date +%Y%m%d-%H%M)
-gcloud builds submit --project $P --region europe-west1 --tag $IMG .
-gcloud run deploy agent-reclamation --image $IMG --region europe-west1 --project $P
+# Suivre le pipeline
+gcloud builds list --region europe-west1 --project $P --limit 5
+# Retour arrière : redéployer l'image d'un commit précédent
+gcloud run deploy agent-reclamation --region europe-west1 --project $P \
+  --image europe-west1-docker.pkg.dev/$P/agent-reclamation/agent-reclamation:<commit>
 ```
+
+Infrastructure (Terraform, appliqué à la main) :
+
+```bash
+cd infra && export GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
+terraform init && terraform plan -out=tfplan && terraform apply tfplan && rm tfplan
+```
+
+Application GitHub « Google Cloud Build » : installée une fois sur le dépôt, depuis la console
+Cloud Build (Déclencheurs → Connecter un dépôt). Terraform gère ensuite le déclencheur.
 
 Clé LangSmith (une fois, saisie par l'opérateur, jamais écrite ailleurs) :
 `read -rs K && printf %s "$K" | gcloud secrets versions add langsmith-api-key --data-file=- && unset K`.

@@ -49,7 +49,7 @@ def sante(reglages: Annotated[Reglages, Depends(lire_reglages)]) -> JsonObject:
     return {
         "pret": True,
         "projet": reglages.project_id,
-        "modele": reglages.modele,
+        "version": reglages.version.model_dump(),
         "abonnement": reglages.chemin_abonnement,
     }
 

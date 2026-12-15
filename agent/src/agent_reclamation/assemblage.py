@@ -28,6 +28,6 @@ def contexte(reglages: Reglages) -> Contexte:
         reclamations=reclamations(reglages),
         analyseur=clients.analyseur(reglages, reglages.modele),
         modele_chat=clients.modele_chat(reglages, reglages.modele),
-        nom_modele=reglages.modele,
+        version=reglages.version,
         max_tours=reglages.max_tours,
     )

@@ -13,6 +13,7 @@ from agent_reclamation.passage import passage
 from doubles_agent import (
     COMMANDE,
     FICHE_ABIME,
+    VERSION,
     AnalyseurSimule,
     ReclamationsEnMemoire,
     appel_fiche,
@@ -43,6 +44,7 @@ async def test_vocal_et_photo_donnent_une_fiche_puis_confirmation() -> None:
     assert fiche.client == "Alex Munoz"
     assert fiche.nb_messages == 2
     assert [a.message_id for a in fiche.analyses] == ["vocal", "photo"]
+    assert fiche.version == VERSION
     assert sorted(appel[0] for appel in analyseur.appels) == ["photo", "vocal"]
     assert depot.journal == [f"enregistrer:{COMMANDE}", "confirmer"]
     assert sorted(depot.confirmes) == ["ack-photo", "ack-vocal"]

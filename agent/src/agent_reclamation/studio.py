@@ -15,6 +15,7 @@ from agent_reclamation.evaluation.cli import BACK_OFFICE
 from agent_reclamation.evaluation.rejeu import ReclamationsRejeu
 from agent_reclamation.graphe.construction import construire_graphe
 from agent_reclamation.llm import clients
+from agent_reclamation.modeles.version import Version
 
 _reglages = Reglages.depuis_environnement()
 
@@ -39,8 +40,8 @@ class ContexteStudio(BaseModel):
         return self._contexte.modele_chat
 
     @property
-    def nom_modele(self) -> str:
-        return self._contexte.nom_modele
+    def version(self) -> Version:
+        return self._contexte.version
 
     @property
     def max_tours(self) -> int:
@@ -52,7 +53,7 @@ def contexte_rejeu() -> Contexte:
         reclamations=ReclamationsRejeu(httpx.Client(timeout=10), BACK_OFFICE),
         analyseur=clients.analyseur(_reglages, _reglages.modele),
         modele_chat=clients.modele_chat(_reglages, _reglages.modele),
-        nom_modele=_reglages.modele,
+        version=_reglages.version,
         max_tours=_reglages.max_tours,
     )
 

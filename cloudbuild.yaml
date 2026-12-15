@@ -1,0 +1,49 @@
+# Pipeline de l'agent : chaque push sur main → lint, tests, image étiquetée par le commit,
+# déploiement sur Cloud Run. Une étape en échec arrête tout : la production ne change pas.
+# Déclencheur et compte de service : infra/pipeline.tf.
+
+substitutions:
+  _REGION: europe-west1
+  _SERVICE: agent-reclamation
+  _IMAGE: europe-west1-docker.pkg.dev/${PROJECT_ID}/agent-reclamation/agent-reclamation
+
+steps:
+  - id: qualite
+    name: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    entrypoint: sh
+    args:
+      - -c
+      - |
+        uv sync --all-packages --locked &&
+        uv run ruff check . &&
+        uv run ruff format --check . &&
+        uv run pytest -q
+
+  - id: image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg=AGENT_COMMIT=${SHORT_SHA}
+      - --tag=${_IMAGE}:${SHORT_SHA}
+      - .
+
+  - id: publication
+    name: gcr.io/cloud-builders/docker
+    args: [push, "${_IMAGE}:${SHORT_SHA}"]
+
+  - id: deploiement
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_IMAGE}:${SHORT_SHA}
+      - --region=${_REGION}
+      - --quiet
+
+images:
+  - ${_IMAGE}:${SHORT_SHA}
+
+options:
+  logging: CLOUD_LOGGING_ONLY

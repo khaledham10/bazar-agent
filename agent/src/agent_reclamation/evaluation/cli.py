@@ -22,6 +22,7 @@ from agent_reclamation.evaluation.rejeu import HistoriqueChat, ReclamationsRejeu
 from agent_reclamation.graphe.construction import construire_graphe
 from agent_reclamation.llm import clients
 from agent_reclamation.modeles.reclamation import Reclamation
+from agent_reclamation.modeles.version import Version
 
 DOSSIER = Path(os.environ.get("BAZAR_EVAL_DIR", "eval"))
 CORRIGE = DOSSIER / "corrige.yaml"
@@ -69,7 +70,7 @@ def contexte_rejeu(reglages: Reglages, modele: str, rejeu: ReclamationsRejeu) ->
         reclamations=rejeu,
         analyseur=clients.analyseur(reglages, modele),
         modele_chat=clients.modele_chat(reglages, modele),
-        nom_modele=modele,
+        version=Version(commit=reglages.commit, modele=modele),
         max_tours=reglages.max_tours,
     )
 

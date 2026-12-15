@@ -10,3 +10,8 @@ output "agent_url" {
 output "images" {
   value = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.images.repository_id}"
 }
+
+output "declencheur" {
+  description = "Déclencheur Cloud Build du pipeline."
+  value       = google_cloudbuild_trigger.livraison.name
+}

@@ -69,8 +69,8 @@ resource "google_firestore_field" "analyses_ttl" {
 # --- Service Cloud Run privé ------------------------------------------------------------
 
 locals {
-  # Image de démarrage, à la création seulement : les vraies images sont déployées hors
-  # Terraform (docker push puis gcloud run deploy, voir README).
+  # Image de démarrage, à la création seulement : les vraies images sont déployées par le
+  # pipeline (cloudbuild.yaml, pipeline.tf).
   bootstrap_image = "us-docker.pkg.dev/cloudrun/container/hello"
 }
 
@@ -81,7 +81,23 @@ resource "google_artifact_registry_repository" "images" {
   location      = var.region
   repository_id = var.service_name
   format        = "DOCKER"
-  description   = "Images de l'agent de réclamation."
+  description   = "Images de l'agent de réclamation, étiquetées par commit."
+
+  # Les 20 images les plus récentes restent disponibles pour un retour arrière.
+  cleanup_policies {
+    id     = "garder-20-recentes"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = 20
+    }
+  }
+  cleanup_policies {
+    id     = "supprimer-le-reste"
+    action = "DELETE"
+    condition {
+      tag_state = "ANY"
+    }
+  }
 }
 
 # Clé API LangSmith : le conteneur est créé ici, la valeur est saisie par l'utilisateur.

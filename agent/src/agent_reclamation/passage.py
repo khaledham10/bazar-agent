@@ -17,6 +17,7 @@ from agent_reclamation.graphe.construction import construire_graphe
 from agent_reclamation.modeles.bilan import Bilan, ResultatReclamation, Statut
 from agent_reclamation.modeles.etat import Entree
 from agent_reclamation.modeles.reclamation import Reclamation
+from agent_reclamation.modeles.version import Version
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,9 @@ class Passage:
         journal.info(logger, "réclamation commencée", messages=len(reclamation.messages))
         try:
             fin = await self._graphe.ainvoke(
-                Entree(reclamation=reclamation), config=trace(reclamation), context=self._contexte
+                Entree(reclamation=reclamation),
+                config=trace(reclamation, self._contexte.version),
+                context=self._contexte,
             )
         except Exception as error:  # une réclamation en échec ne doit pas bloquer les autres
             logger.exception("réclamation en échec, messages non confirmés")
@@ -67,10 +70,11 @@ class Passage:
         return ResultatReclamation(commande=reclamation.commande, statut=statut, cout_usd=cout)
 
 
-def trace(reclamation: Reclamation) -> RunnableConfig:
-    """Nom et métadonnées de la trace LangSmith : les mêmes identifiants que les journaux."""
+def trace(reclamation: Reclamation, version: Version) -> RunnableConfig:
+    """Nom et métadonnées de la trace LangSmith : les identifiants des journaux et la version
+    de l'agent, pour comparer deux versions."""
     return {
         "run_name": f"reclamation {reclamation.commande}",
-        "tags": [reclamation.commande],
-        "metadata": journal.identifiants_courants(),
+        "tags": [reclamation.commande, f"commit:{version.commit}"],
+        "metadata": {**journal.identifiants_courants(), **version.model_dump()},
     }
