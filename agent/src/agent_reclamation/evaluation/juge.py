@@ -41,11 +41,16 @@ class AvisJuge(BaseModel):
         return self.couvre_le_critere and not self.invention and self.incoherences_conformes
 
 
+def en_texte(entrees: JsonObject | None) -> str:
+    """Les entrées de l'agent en JSON lisible ; ce qui n'est pas du JSON est converti en texte."""
+    return json.dumps(entrees, ensure_ascii=False, indent=1, default=str)
+
+
 def entree(fiche: Fiche, critere: str, incoherence_attendue: bool, entrees: JsonObject) -> str:
     return (
         f"CRITÈRE ATTENDU : {critere}\n"
         f"INCOHÉRENCE ATTENDUE : {'oui' if incoherence_attendue else 'non'}\n\n"
-        f"ENTRÉES DE L'AGENT :\n{json.dumps(entrees, ensure_ascii=False, indent=1)}\n\n"
+        f"ENTRÉES DE L'AGENT :\n{en_texte(entrees)}\n\n"
         f"PRODUIT PAR L'AGENT :\n"
         f"resume_fr : {fiche.resume_fr}\n"
         f"incoherences : {fiche.incoherences}"

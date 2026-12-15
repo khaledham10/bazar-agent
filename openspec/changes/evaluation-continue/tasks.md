@@ -9,7 +9,7 @@
 
 - [x] 2.1 Vérifications champs, outils, chemin ; 3 passages, majorité ; scores et seuils — tests
 - [ ] 2.2 Juge avec référence, verdict par le code — tests ✓ ; faits essentiels seulement, invention toujours stricte ; calibration contre l'utilisateur à faire
-- [x] 2.3 Rapport HTML (avec ce que le juge reçoit et répond, par passage) — tests
+- [x] 2.3 Rapport HTML (avec ce que le juge reçoit et répond, par passage) — tests ; résultats d'outil rendus en texte (y compris `Command`)
 
 ## 3. Pipeline
 

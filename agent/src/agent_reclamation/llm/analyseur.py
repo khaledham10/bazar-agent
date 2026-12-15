@@ -1,5 +1,6 @@
 """Analyse d'un message par Gemini (Vertex AI) : le média est lu par Gemini via son lien `gs://`."""
 
+import asyncio
 import json
 import logging
 
@@ -19,6 +20,8 @@ logger = logging.getLogger(__name__)
 
 ILLISIBLE = AnalyseModele(lisible=False, langue=None, compris="Fichier illisible ou refusé.")
 DELAI_APPEL_MS = 120_000
+QUOTA_DEPASSE = 429
+ATTENTES_QUOTA_S = (5, 15, 30)
 
 
 class GeminiAnalyseur:
@@ -30,11 +33,7 @@ class GeminiAnalyseur:
     async def analyser(self, message: Message, question: str | None = None) -> AnalyseCoutee:
         """Tracé dans LangSmith à la main : google-genai n'est pas un modèle LangChain."""
         try:
-            reponse = await self._client.aio.models.generate_content(
-                model=self._modele,
-                contents=[types.Content(role="user", parts=contenu(message, question))],
-                config=self._config(message),
-            )
+            reponse = await self._appeler(message, question)
         except errors.ClientError as error:
             # 4xx : le fichier lui-même est refusé (vide, corrompu, format) ; réessayer n'y
             # changerait rien. Les 5xx et délais remontent : la réclamation sera reprise.
@@ -44,6 +43,29 @@ class GeminiAnalyseur:
         return AnalyseCoutee(
             analyse(message, modele_lu, self._modele), self._cout(reponse), jetons(reponse)
         )
+
+    async def _appeler(
+        self, message: Message, question: str | None
+    ) -> types.GenerateContentResponse:
+        """Un 429 (quota momentanément dépassé) n'est pas un fichier refusé : on réessaie, puis
+        on laisse remonter l'erreur pour que la réclamation soit reprise au passage suivant."""
+        for attente in (*ATTENTES_QUOTA_S, None):
+            try:
+                return await self._client.aio.models.generate_content(
+                    model=self._modele,
+                    contents=[types.Content(role="user", parts=contenu(message, question))],
+                    config=self._config(message),
+                )
+            except errors.ClientError as error:
+                if error.code != QUOTA_DEPASSE:
+                    raise
+                if attente is None:
+                    raise RuntimeError(f"quota Gemini dépassé ({message.id})") from error
+                logger.warning(
+                    "quota Gemini dépassé (%s), nouvel essai dans %s s", message.id, attente
+                )
+                await asyncio.sleep(attente)
+        raise AssertionError("inatteignable")
 
     def _config(self, message: Message) -> types.GenerateContentConfig:
         video = message.type == TypeMessage.VIDEO

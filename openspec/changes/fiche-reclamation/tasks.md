@@ -25,6 +25,7 @@
 - [x] 4.3 Fiche pour l'aiguilleur : analyses dans la fiche, `incoherences` à la place de preuves et manques ; fiches existantes migrées — tests, redéploiement
 - [x] 4.4 Calibrage : texte rangé sans analyse (`lire_texte`), consigne de la fiche précisée (RG-F12, RG-F16) — tests, golden set
 - [x] 4.5 Français seulement : résumé darija retiré, vocaux et vidéos traduits en français ; demande toujours dite, autre client = incohérence (RG-F2, RG-F11, RG-F12) — tests
+- [x] 4.6 Quota Gemini dépassé (429) : 3 nouveaux essais puis reprise au passage suivant, au lieu de déclarer le média illisible — tests
 - [ ] 4.2 Déploiement de l'agent, appelable à la demande ; vocal darija + photo dans le chat, appel → fiche juste
 
 ## 5. Mesure

@@ -9,6 +9,7 @@ from uuid import UUID
 
 from langchain_core.callbacks import AsyncCallbackHandler
 from langchain_core.messages import ToolMessage
+from langgraph.types import Command
 
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.evaluation.golden import Cas
@@ -49,8 +50,18 @@ class OutilsAppeles(AsyncCallbackHandler):
     async def on_tool_end(self, output: Any, *, run_id: UUID, **_: Any) -> None:
         appel = self._en_cours.pop(run_id, None)
         if appel is not None:
-            sortie = output.content if isinstance(output, ToolMessage) else output
-            self.resultats.append({**appel, "resultat": sortie})
+            self.resultats.append({**appel, "resultat": texte_rendu(output)})
+
+
+def texte_rendu(sortie: Any) -> Any:
+    """Ce que l'outil a rendu au modèle : le contenu du `ToolMessage`, y compris quand l'outil
+    renvoie une `Command` qui met aussi à jour l'état (`reanalyser_media`)."""
+    if isinstance(sortie, Command):
+        messages = (sortie.update or {}).get("messages", [])
+        return " ".join(str(m.content) for m in messages if isinstance(m, ToolMessage))
+    if isinstance(sortie, ToolMessage):
+        return sortie.content
+    return sortie
 
 
 async def jouer(graphe, contexte: Contexte, cas: Cas) -> Passage:

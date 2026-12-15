@@ -1,8 +1,11 @@
 from pathlib import Path
 
+from langchain_core.messages import ToolMessage
+from langgraph.types import Command
+
 from agent_reclamation.evaluation import golden
 from agent_reclamation.evaluation.campagne import evaluer
-from agent_reclamation.evaluation.execution import Passage, jouer
+from agent_reclamation.evaluation.execution import Passage, jouer, texte_rendu
 from agent_reclamation.evaluation.golden import Attendu, Cas
 from agent_reclamation.evaluation.juge import AvisJuge, entree
 from agent_reclamation.evaluation.rapport_html import rapport, recommandation
@@ -147,6 +150,14 @@ async def test_un_message_ecrit_est_lu_tel_quel_sans_analyse() -> None:
 
     lu = p.entrees["messages"][0]
     assert lu["compris"] == injection  # rangé tel quel, sans analyse par le modèle
+
+
+def test_le_resultat_d_un_outil_qui_rend_une_command_est_lisible() -> None:
+    retour = ToolMessage("La photo montre un plateau intact.", tool_call_id="o1")
+
+    texte = texte_rendu(Command(update={"messages": [retour], "cout_usd": 0.01}))
+
+    assert texte == "La photo montre un plateau intact."
 
 
 def test_le_verdict_du_juge_est_decide_par_le_code() -> None:

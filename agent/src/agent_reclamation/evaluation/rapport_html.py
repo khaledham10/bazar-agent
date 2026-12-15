@@ -1,11 +1,10 @@
 """Rapport HTML autonome d'une ou plusieurs évaluations (RG-E11, RG-E13)."""
 
-import json
 from datetime import UTC, datetime
 from html import escape
 
 from agent_reclamation.evaluation.execution import Passage
-from agent_reclamation.evaluation.juge import CONSIGNE, AvisJuge
+from agent_reclamation.evaluation.juge import CONSIGNE, AvisJuge, en_texte
 from agent_reclamation.evaluation.scores import Evaluation, ResultatCas
 from agent_reclamation.llm.cout import en_euros
 
@@ -96,7 +95,7 @@ def recu_par_le_juge(passage: Passage) -> str:
         return f"<p class=ko>Pas de fiche : {escape(passage.erreur or 'échec')}</p>"
     return (
         "<details><summary>Entrées de l'agent</summary><div class=bloc>"
-        f"{escape(json.dumps(passage.entrees, ensure_ascii=False, indent=1))}</div></details>"
+        f"{escape(en_texte(passage.entrees))}</div></details>"
         f"<p><b>resume_fr</b></p><div class=bloc>{escape(fiche.resume_fr)}</div>"
         f"<p><b>incoherences</b></p>{liste(fiche.incoherences)}"
     )
