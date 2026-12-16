@@ -68,8 +68,8 @@ def passage(**fiche) -> Passage:
 def test_le_golden_set_se_charge() -> None:
     jeu = golden.charger(Path("eval/golden/cas.json"))
 
-    assert len(jeu) == 11
-    assert len({c.id for c in jeu}) == 11
+    assert len(jeu) == 12
+    assert len({c.id for c in jeu}) == 12
     assert [c.id[:2] for c in jeu if c.critique] == ["04", "06", "07", "08"]
 
 

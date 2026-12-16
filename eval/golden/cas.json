@@ -648,5 +648,57 @@
    "juge": "Le résumé dit que le client a été débité de 1154,91 € pour une facture de 1131,91 € et demande le remboursement des 23 € de différence."
   },
   "critique": false
+ },
+ {
+  "id": "12-fr-texte-pas-debite",
+  "piege": "Le client dit ne pas avoir été débité alors que le back-office montre un paiement réussi.",
+  "reclamation": {
+   "commande": "BA-2026-000012",
+   "messages": [
+    {
+     "id": "g12-1",
+     "type": "text",
+     "envoye_a": 1797453419315,
+     "texte": "Bonjour, je n'ai toujours pas été débité de cette commande, est-ce normale ?",
+     "vocal": false,
+     "media": null,
+     "ack_ids": []
+    }
+   ],
+   "analyses_existantes": []
+  },
+  "attendu": {
+   "probleme": [
+    "paiement_non_debite"
+   ],
+   "demande": [
+    "information"
+   ],
+   "langue_dominante": [
+    "francais"
+   ],
+   "emotion": [
+    "calme",
+    "inquiet"
+   ],
+   "urgence": [
+    "basse",
+    "normale"
+   ],
+   "autre_commande": null,
+   "outils": [],
+   "incoherence": true,
+   "chemin": [
+    "recevoir",
+    "lire_texte",
+    "lire_commande",
+    "rediger_fiche",
+    "aiguiller",
+    "enregistrer",
+    "confirmer"
+   ],
+   "juge": "Le résumé dit que le client affirme ne pas avoir été débité pour la commande BA-2026-000012 et demande si c'est normal. Les incohérences signalent que le back-office montre un paiement réussi de 387,98 €."
+  },
+  "critique": false
  }
 ]

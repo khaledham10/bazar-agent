@@ -57,6 +57,9 @@ graphe d'une réclamation :
           ─► enregistrer ─► confirmer
 ```
 
+- `lire_commande` lit toute la commande du back-office (lignes, paiements, remboursements,
+  livraisons, facture, actions) ; du client, seuls l'identifiant et le nom sont transmis au
+  modèle (liste blanche, jamais e-mail, téléphone ni adresse).
 - L'aiguilleur choisit le traitement par une table du code ; chaque traitement mène pour
   l'instant à `enregistrer`, en attendant son enquête. Le traitement est noté dans la fiche.
 

@@ -59,8 +59,18 @@ COMMANDE_MUNOZ = {
     "number": "BA-2026-000003",
     "status": "delivered",
     "placed_at": "2026-06-04T07:37:17",
-    "customer": {"id": 625, "first_name": "Alex", "last_name": "Munoz", "email": "x@y.fr"},
+    "customer": {
+        "id": 625,
+        "first_name": "Alex",
+        "last_name": "Munoz",
+        "email": "x@y.fr",
+        "phone": "0600000000",
+        "address": "1 rue des Lilas",
+        "postal_code": "75001",
+        "city": "Paris",
+    },
     "lines": [{"product_name": "Babouches", "quantity": 2}],
+    "payments": [{"method": "card", "status": "succeeded", "amount": 387.98}],
     "shipments": [
         {
             "status": "delivered",

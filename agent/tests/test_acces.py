@@ -104,14 +104,17 @@ async def test_enregistrer_et_confirmer() -> None:
     assert abonnement.confirmes == ["k1"]
 
 
-def test_commande_resumee_sans_coordonnees_personnelles() -> None:
+def test_toute_la_commande_sans_coordonnees_personnelles() -> None:
     commande = resumer_commande(A, COMMANDE_MUNOZ)
 
     assert commande.trouvee is True
     assert commande.client == "Alex Munoz"
-    assert commande.articles == ["2 x Babouches"]
-    assert commande.livraisons[0].livree_le == "2026-06-10"
-    assert "x@y.fr" not in commande.model_dump_json()
+    assert commande.commande["payments"][0]["status"] == "succeeded"
+    assert commande.commande["shipments"][0]["delivered_at"] == "2026-06-10"
+    assert commande.commande["customer"] == {"id": 625, "first_name": "Alex", "last_name": "Munoz"}
+    transmis = commande.model_dump_json()
+    for coordonnee in ("x@y.fr", "0600000000", "rue des Lilas", "75001", "Paris"):
+        assert coordonnee not in transmis
 
 
 async def test_commande_inconnue() -> None:

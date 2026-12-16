@@ -1,9 +1,12 @@
-"""Back-office `bazar-ecom` (HTTP, lecture seule) : client et statut d'une commande."""
+"""Back-office `bazar-ecom` (HTTP, lecture seule) : toute la commande, sans coordonnées."""
 
 import httpx
 
-from agent_reclamation.modeles.commande import CommandeInfo, Livraison
+from agent_reclamation.modeles.commande import CommandeInfo
 from agent_reclamation.typage import JsonObject
+
+CHAMPS_CLIENT_TRANSMIS = ("id", "first_name", "last_name")
+"""Liste blanche : un champ personnel ajouté plus tard au back-office ne passe pas."""
 
 
 class BackOfficeHttp:
@@ -20,23 +23,14 @@ class BackOfficeHttp:
 
 
 def resumer_commande(numero: str, commande: JsonObject) -> CommandeInfo:
-    """Ce qu'il faut à la fiche, sans coordonnées personnelles (e-mail, téléphone, adresse)."""
-    client = commande["customer"]
+    """Toute la commande ; du client, seuls l'identifiant et le nom (ni e-mail, ni téléphone,
+    ni adresse)."""
+    client = {k: v for k, v in commande["customer"].items() if k in CHAMPS_CLIENT_TRANSMIS}
     return CommandeInfo(
         numero=numero,
         trouvee=True,
         client=f"{client['first_name']} {client['last_name']}",
         client_id=client["id"],
         statut=commande["status"],
-        passee_le=commande["placed_at"],
-        articles=[f"{ligne['quantity']} x {ligne['product_name']}" for ligne in commande["lines"]],
-        livraisons=[
-            Livraison(
-                statut=livraison["status"],
-                transporteur=livraison["carrier"],
-                prevue_le=livraison.get("expected_at"),
-                livree_le=livraison.get("delivered_at"),
-            )
-            for livraison in commande.get("shipments") or []
-        ],
+        commande=commande | {"customer": client},
     )

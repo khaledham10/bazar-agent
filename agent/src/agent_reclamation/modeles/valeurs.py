@@ -28,6 +28,7 @@ class Probleme(StrEnum):
     DOUBLE_PRELEVEMENT = "double_prelevement"
     MONTANT_INCORRECT = "montant_incorrect"
     REMBOURSEMENT_EN_ATTENTE = "remboursement_en_attente"
+    PAIEMENT_NON_DEBITE = "paiement_non_debite"
     OU_EST_MA_COMMANDE = "ou_est_ma_commande"
     AUTRE = "autre"
 

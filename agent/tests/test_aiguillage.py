@@ -26,6 +26,7 @@ def test_chaque_probleme_a_un_traitement() -> None:
         ("colis_perdu", "livraison"),
         ("produit_abime", "produit"),
         ("double_prelevement", "paiement"),
+        ("paiement_non_debite", "paiement"),
         ("autre", "humain"),
     ],
 )

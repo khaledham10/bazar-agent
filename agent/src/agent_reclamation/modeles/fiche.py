@@ -31,8 +31,8 @@ class FicheModele(BaseModel):
     incoherences: list[str] = Field(
         default_factory=list,
         description=(
-            "Ce qui ne colle pas, une phrase chacune : entre messages, ou entre messages et la "
-            "commande/le client du back-office (statut, articles, nom). Vide si tout concorde."
+            "Faits du back-office ou d'un média qui contredisent le client, une phrase chacune "
+            "(statut, articles, nom, paiements, montants). Vide si tout concorde."
         ),
     )
 

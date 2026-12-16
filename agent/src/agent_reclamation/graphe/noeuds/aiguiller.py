@@ -14,6 +14,7 @@ TRAITEMENT_PAR_PROBLEME: dict[Probleme, Traitement] = {
     Probleme.DOUBLE_PRELEVEMENT: Traitement.PAIEMENT,
     Probleme.MONTANT_INCORRECT: Traitement.PAIEMENT,
     Probleme.REMBOURSEMENT_EN_ATTENTE: Traitement.PAIEMENT,
+    Probleme.PAIEMENT_NON_DEBITE: Traitement.PAIEMENT,
     Probleme.AUTRE: Traitement.HUMAIN,
 }
 
