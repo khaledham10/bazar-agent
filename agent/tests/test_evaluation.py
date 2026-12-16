@@ -94,6 +94,17 @@ def test_outils_et_chemin_exacts_sans_tenir_compte_de_l_ordre() -> None:
     assert outils(p, attendu) is False
 
 
+def test_un_outil_permis_peut_etre_appele_ou_non() -> None:
+    attendu = ATTENDU.model_copy(update={"outils": [], "outils_permis": ["reanalyser_media"]})
+    p = passage()
+
+    assert outils(p, attendu) is True
+    p.outils = ["reanalyser_media"]
+    assert outils(p, attendu) is True
+    p.outils = ["reanalyser_media", "lire_commande"]
+    assert outils(p, attendu) is False
+
+
 def test_majorite_deux_sur_trois_par_champ() -> None:
     passages = [passage(), passage(demande="information"), passage(demande="information")]
     passages[1].fiche = passages[1].fiche.model_copy(update={"probleme": "autre"})

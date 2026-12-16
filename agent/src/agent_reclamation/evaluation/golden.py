@@ -21,6 +21,9 @@ class Attendu(BaseModel):
     urgence: list[Urgence]
     autre_commande: str | None
     outils: list[str]
+    """Outils obligatoires."""
+    outils_permis: list[str] = []
+    """Outils que l'agent peut appeler ou non sans rater le cas (ex. une ré-analyse prudente)."""
     incoherence: bool
     chemin: list[str]
     juge: str

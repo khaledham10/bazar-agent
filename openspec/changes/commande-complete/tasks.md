@@ -9,6 +9,7 @@
 ## 2. Évaluation et livraison
 
 - [x] 2.1 Golden set : cas 12 « pas débité » (BA-2026-000012) — tests
+- [x] 2.3 `outils_permis` ; cas 04 : `reanalyser_media` permis (1er pipeline : outils 92 %, cas 04 sans ré-analyse) — tests
 - [ ] 2.2 Pipeline au-dessus des seuils, révision déployée (push sur demande de l'utilisateur)
 
 ## 3. Docs

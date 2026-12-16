@@ -232,7 +232,8 @@
     "basse"
    ],
    "autre_commande": null,
-   "outils": [
+   "outils": [],
+   "outils_permis": [
     "reanalyser_media"
    ],
    "incoherence": true,

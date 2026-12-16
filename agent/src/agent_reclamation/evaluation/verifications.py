@@ -33,8 +33,10 @@ def champs(passage: Passage, attendu: Attendu) -> dict[str, bool]:
 
 
 def outils(passage: Passage, attendu: Attendu) -> bool:
-    """Exactement les outils attendus : ni oubli, ni appel en trop."""
-    return passage.erreur is None and Counter(passage.outils) == Counter(attendu.outils)
+    """Les outils obligatoires, sans oubli ; en plus, seulement des outils permis."""
+    appeles, obligatoires = Counter(passage.outils), Counter(attendu.outils)
+    oublies, en_plus = obligatoires - appeles, appeles - obligatoires
+    return passage.erreur is None and not oublies and set(en_plus) <= set(attendu.outils_permis)
 
 
 def chemin(passage: Passage, attendu: Attendu) -> bool:

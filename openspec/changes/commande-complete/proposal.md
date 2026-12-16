@@ -14,7 +14,8 @@ alors qu'un paiement a réussi n'est donc pas contredit, et ce cas tombe en `aut
 - Nouveau problème `paiement_non_debite` (le client dit ne pas avoir été débité) → `paiement`.
 - Consigne des incohérences resserrée : seul un fait du back-office ou d'un média qui contredit
   le client en est une ; une question du client ou un détail absent d'une analyse n'en est pas.
-- Golden set : cas 12 « pas débité » (BA-2026-000012, paiement réussi).
+- Golden set : cas 12 « pas débité » (BA-2026-000012, paiement réussi) ; un cas peut permettre un
+  outil sans l'exiger (`outils_permis`) : `reanalyser_media` au cas 04.
 
 ## Hors périmètre
 
@@ -28,6 +29,7 @@ alors qu'un paiement a réussi n'est donc pas contredit, et ce cas tombe en `aut
 ### Modified Capabilities
 - `fiche-reclamation`: commande complète lue, problème `paiement_non_debite`, incohérences.
 - `aiguillage`: `paiement_non_debite` → `paiement`.
+- `evaluation`: outils permis sans être obligatoires.
 
 ## Impact
 

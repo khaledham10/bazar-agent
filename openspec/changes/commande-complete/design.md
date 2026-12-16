@@ -32,6 +32,11 @@ flowchart LR
 - **`paiement_non_debite`** ajouté à `Probleme` et à la table d'aiguillage ; le test
   d'exhaustivité garantit qu'il a un traitement.
 
+- **Outils permis** (`Attendu.outils_permis`) : avec la commande complète, l'agent ne ré-analyse
+  plus la photo du cas 04 (0/3) mais relève toujours l'incohérence ; la ré-analyse est une
+  prudence, pas une obligation. Écarté : forcer l'appel par la consigne (un appel au modèle de
+  plus à chaque média contradictoire).
+
 ## Risques
 
 - [Plus de jetons par fiche] → la commande fait ~1 à 2 k caractères ; coût mesuré par le
