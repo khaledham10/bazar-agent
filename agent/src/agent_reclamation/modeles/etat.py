@@ -11,6 +11,7 @@ from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.commande import CommandeInfo
 from agent_reclamation.modeles.fiche import Fiche, FicheModele
 from agent_reclamation.modeles.reclamation import Reclamation
+from agent_reclamation.modeles.valeurs import Traitement
 
 
 class Entree(BaseModel):
@@ -29,6 +30,8 @@ class Etat(TypedDict):
     commande_info: NotRequired[CommandeInfo]
     fiche_redigee: NotRequired[FicheModele]
     """Ce que l'agent a rédigé ; `enregistrer` le complète avec le back-office."""
+    traitement: NotRequired[Traitement]
+    """Choisi par `aiguiller` à partir du problème de la fiche rédigée."""
     fiche: NotRequired[Fiche]
 
 

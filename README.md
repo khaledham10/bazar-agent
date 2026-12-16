@@ -52,8 +52,13 @@ POST /passages ─► passage (Python) : tant que la file n'est pas vide, lire u
 graphe d'une réclamation :
    recevoir ─► router ─Send─► lire_texte (sans modèle) | analyser_audio | image | video | document   (parallèle, reducer)
           ─► lire_commande ─► rediger_fiche (agent create_agent : outils lire_commande,
-             reanalyser_media, puis fiche FicheModele) ─► enregistrer ─► confirmer
+             reanalyser_media, puis fiche FicheModele)
+          ─► aiguiller (problème → livraison | produit | paiement | humain, sans modèle)
+          ─► enregistrer ─► confirmer
 ```
+
+- L'aiguilleur choisit le traitement par une table du code ; chaque traitement mène pour
+  l'instant à `enregistrer`, en attendant son enquête. Le traitement est noté dans la fiche.
 
 - Rien n'est confirmé à Pub/Sub avant l'enregistrement de la fiche : en cas de panne, les
   messages reviennent après leur délai d'ack (10 min) et sont repris au passage suivant.

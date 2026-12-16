@@ -41,6 +41,7 @@ async def test_vocal_et_photo_donnent_une_fiche_puis_confirmation() -> None:
 
     fiche = depot.fiches[COMMANDE]
     assert fiche.probleme == "produit_abime"
+    assert fiche.traitement == "produit"
     assert fiche.client == "Alex Munoz"
     assert fiche.nb_messages == 2
     assert [a.message_id for a in fiche.analyses] == ["vocal", "photo"]

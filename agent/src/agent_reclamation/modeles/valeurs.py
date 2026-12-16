@@ -32,6 +32,15 @@ class Probleme(StrEnum):
     AUTRE = "autre"
 
 
+class Traitement(StrEnum):
+    """Traitement vers lequel l'aiguilleur envoie une réclamation."""
+
+    LIVRAISON = "livraison"
+    PRODUIT = "produit"
+    PAIEMENT = "paiement"
+    HUMAIN = "humain"
+
+
 class Demande(StrEnum):
     REMBOURSEMENT = "remboursement"
     REMPLACEMENT = "remplacement"

@@ -4,7 +4,14 @@ Elle est l'entrée de l'agent aiguilleur."""
 from pydantic import BaseModel, Field
 
 from agent_reclamation.modeles.analyse import Analyse
-from agent_reclamation.modeles.valeurs import Demande, Emotion, Langue, Probleme, Urgence
+from agent_reclamation.modeles.valeurs import (
+    Demande,
+    Emotion,
+    Langue,
+    Probleme,
+    Traitement,
+    Urgence,
+)
 from agent_reclamation.modeles.version import Version
 
 
@@ -37,6 +44,8 @@ class Fiche(FicheModele):
     client: str | None
     statut_commande: str | None
     nb_messages: int
+    traitement: Traitement
+    """Choisi par le code à partir du problème (nœud `aiguiller`), jamais par le modèle."""
     version: Version
     """Version de l'agent qui a rédigé la fiche."""
     analyses: list[Analyse] = Field(default_factory=list)

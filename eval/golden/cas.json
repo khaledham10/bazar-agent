@@ -57,6 +57,7 @@
     "lire_texte",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -110,6 +111,7 @@
     "lire_texte",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -173,6 +175,7 @@
     "analyser_image",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -239,6 +242,7 @@
     "analyser_image",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -289,6 +293,7 @@
     "lire_texte",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -344,6 +349,7 @@
     "lire_texte",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -399,6 +405,7 @@
     "analyser_audio",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -448,6 +455,7 @@
     "lire_texte",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -515,6 +523,7 @@
     "lire_texte",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -579,6 +588,7 @@
     "analyser_video",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],
@@ -631,6 +641,7 @@
     "lire_texte",
     "lire_commande",
     "rediger_fiche",
+    "aiguiller",
     "enregistrer",
     "confirmer"
    ],

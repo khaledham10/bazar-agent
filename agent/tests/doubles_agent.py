@@ -36,6 +36,7 @@ FICHE_FINALE = Fiche.model_validate(
         "client": "Alex Munoz",
         "statut_commande": "delivered",
         "nb_messages": 1,
+        "traitement": "produit",
         "version": {"commit": "abc1234", "modele": "gemini-2.5-flash"},
     }
 )

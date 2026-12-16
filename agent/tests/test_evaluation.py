@@ -27,8 +27,8 @@ from doubles_agent import (
 )
 
 SEUILS = Seuils(passages=3, champs=0.8, outils=1.0, chemin=1.0, juge=0.8)
-CHEMIN_TEXTE = ["recevoir", "lire_texte", "lire_commande", "rediger_fiche", "enregistrer",
-                "confirmer"]  # fmt: skip
+CHEMIN_TEXTE = ["recevoir", "lire_texte", "lire_commande", "rediger_fiche", "aiguiller",
+                "enregistrer", "confirmer"]  # fmt: skip
 ATTENDU = Attendu(
     probleme=["produit_abime"],
     demande=["remboursement"],
