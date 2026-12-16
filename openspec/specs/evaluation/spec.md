@@ -52,6 +52,10 @@ Une version SHALL n'être déployée que si son évaluation réussit (RG-E1 à R
 - **WHEN** un champ est juste 1 fois sur 3
 - **THEN** il est raté et le rapport le signale instable
 
+#### Scenario: Outil permis
+- **WHEN** le cas 04 permet `reanalyser_media` sans l'exiger, et l'agent ne l'appelle pas
+- **THEN** la vérification des outils du cas est réussie
+
 ### Requirement: Comparaison des modèles
 Chaque soir, les modèles candidats SHALL être comparés au modèle de production (RG-E12, RG-E13).
 

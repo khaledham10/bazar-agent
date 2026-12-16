@@ -50,7 +50,8 @@ Chaque nouveau média SHALL être analysé selon son type, sa langue et son émo
 
 ### Requirement: Contenu de la fiche
 La fiche SHALL dire qui, quelle commande, quel problème, quelle demande, quelle émotion, quelle
-urgence, avec ses analyses et ses incohérences (RG-F4, RG-F6, RG-F7, RG-F15).
+urgence, avec ses analyses et ses incohérences, à partir de toute la commande du back-office ;
+les coordonnées du client MUST NOT être transmises au modèle (RG-F4, RG-F6, RG-F7, RG-F15).
 
 #### Scenario: Vocal et photo d'un produit abîmé
 - **WHEN** un vocal en darija dit que le produit est arrivé cassé, avec la photo du produit
@@ -59,6 +60,14 @@ urgence, avec ses analyses et ses incohérences (RG-F4, RG-F6, RG-F7, RG-F15).
 #### Scenario: Commande inconnue
 - **WHEN** le n° de commande n'existe pas dans le back-office
 - **THEN** la fiche est créée et a l'incohérence « commande introuvable »
+
+#### Scenario: Pas débité
+- **WHEN** le client écrit ne pas avoir été débité et la commande a un paiement réussi de 387,98 €
+- **THEN** la fiche a le problème `paiement_non_debite` et une incohérence citant le paiement réussi
+
+#### Scenario: Aucune coordonnée transmise
+- **WHEN** le modèle reçoit la commande
+- **THEN** elle ne contient ni e-mail, ni téléphone, ni adresse du client
 
 ### Requirement: Valeurs fermées
 Problème, demande, émotion, urgence et langue MUST prendre une valeur de leur liste (RG-F7 à RG-F10).
@@ -86,7 +95,8 @@ La fiche SHALL refléter toute la réclamation, à chaque nouveau message, penda
 - **THEN** elle est supprimée
 
 ### Requirement: Incohérences
-Ce qui ne colle pas entre les messages, ou entre les messages et la commande, MUST être signalé (RG-F12).
+Seul un fait du back-office ou d'un média qui contredit le client MUST être signalé comme
+incohérence (RG-F12).
 
 #### Scenario: Photo sans dommage visible
 - **WHEN** le client dit « produit cassé » et la photo montre un produit intact
@@ -95,6 +105,10 @@ Ce qui ne colle pas entre les messages, ou entre les messages et la commande, MU
 #### Scenario: Article différent
 - **WHEN** le client réclame un service à thé rouge et la commande contient un service bleu
 - **THEN** la fiche a une incohérence entre ses dires et la commande
+
+#### Scenario: Question sur un document
+- **WHEN** le client demande pourquoi sa facture contient de l'arabe
+- **THEN** la fiche n'a pas d'incohérence
 
 ### Requirement: Résumé fidèle
 Le résumé SHALL ne dire que ce que disent les messages et le back-office (RG-F16).

@@ -10,7 +10,7 @@
 
 - [x] 2.1 Golden set : cas 12 « pas débité » (BA-2026-000012) — tests
 - [x] 2.3 `outils_permis` ; cas 04 : `reanalyser_media` permis (1er pipeline : outils 92 %, cas 04 sans ré-analyse) — tests
-- [ ] 2.2 Pipeline au-dessus des seuils, révision déployée (push sur demande de l'utilisateur)
+- [x] 2.2 Pipeline au-dessus des seuils, révision déployée — 2bf7ca5 : champs 98 %, outils 100 %, chemin 100 %, juge 92 %, révision 00012
 
 ## 3. Docs
 

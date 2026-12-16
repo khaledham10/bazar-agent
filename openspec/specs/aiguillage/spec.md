@@ -30,6 +30,10 @@ Chaque fiche rédigée SHALL recevoir le traitement de son problème, choisi par
 - **WHEN** la fiche a le problème `double_prelevement`
 - **THEN** le traitement est `paiement`
 
+#### Scenario: Pas débité
+- **WHEN** la fiche a le problème `paiement_non_debite`
+- **THEN** le traitement est `paiement`
+
 #### Scenario: Problème autre
 - **WHEN** la fiche a le problème `autre`
 - **THEN** le traitement est `humain`
