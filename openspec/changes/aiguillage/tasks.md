@@ -9,7 +9,7 @@
 ## 2. Évaluation et livraison
 
 - [x] 2.1 Golden set : `aiguiller` dans le chemin attendu des 11 cas — tests, lint
-- [ ] 2.2 Push → pipeline au-dessus des seuils, révision déployée
+- [x] 2.2 Push → pipeline au-dessus des seuils, révision déployée — efa1290 : champs 97 %, outils 100 %, chemin 100 %, juge 91 %, révision 00011
 
 ## 3. Docs
 
