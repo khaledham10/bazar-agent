@@ -1,4 +1,4 @@
-"""États : celui du graphe (une réclamation, de ses messages à sa fiche) et celui de l'agent
+"""États : celui du graphe (une réclamation, de ses messages à son dossier) et celui de l'agent
 qui rédige la fiche."""
 
 import operator
@@ -8,8 +8,9 @@ from langchain.agents import AgentState
 from pydantic import BaseModel
 
 from agent_reclamation.modeles.analyse import Analyse
-from agent_reclamation.modeles.commande import CommandeInfo
-from agent_reclamation.modeles.fiche import Fiche, FicheModele
+from agent_reclamation.modeles.commande import Commande
+from agent_reclamation.modeles.dossier import Dossier
+from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.modeles.reclamation import Reclamation
 from agent_reclamation.modeles.valeurs import Traitement
 
@@ -27,12 +28,14 @@ class Etat(TypedDict):
     cout_usd: Annotated[float, operator.add]
     jetons: Annotated[int, operator.add]
     """Jetons consommés par tous les appels au modèle de la réclamation."""
-    commande_info: NotRequired[CommandeInfo]
-    fiche_redigee: NotRequired[FicheModele]
-    """Ce que l'agent a rédigé ; `enregistrer` le complète avec le back-office."""
-    traitement: NotRequired[Traitement]
-    """Choisi par `aiguiller` à partir du problème de la fiche rédigée."""
+    commande: NotRequired[Commande | None]
+    """`None` si le back-office ne la connaît pas."""
     fiche: NotRequired[Fiche]
+    """Ce que le modèle a compris de la réclamation."""
+    traitement: NotRequired[Traitement]
+    """Choisi par `aiguiller` à partir du problème de la fiche."""
+    dossier: NotRequired[Dossier]
+    """Ce qui a été enregistré."""
 
 
 class EtatRedaction(AgentState):

@@ -1,27 +1,30 @@
+import httpx
 from doubles_acces import (
-    COMMANDE_MUNOZ,
     AbonnementEnMemoire,
     BackOfficeEnMemoire,
-    FichesEnMemoire,
+    DossiersEnMemoire,
     message_pubsub,
 )
 
-from agent_reclamation.acces.back_office import resumer_commande
+from agent_reclamation.acces.back_office import BackOfficeHttp
 from agent_reclamation.acces.pubsub import Tire
 from agent_reclamation.acces.reclamations import DELAI_TRAITEMENT_SECONDES, ReclamationsGcp
 from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.valeurs import TypeMessage
 
-from doubles_agent import FICHE_FINALE
+from doubles_agent import DOSSIER
+from doubles_commande import COORDONNEES, reponse_api
 
 A = "BA-2026-000003"
 B = "BA-2026-000077"
 
 
-def reclamations(tires: list[Tire], fiches: FichesEnMemoire | None = None, max_messages=100):
+def reclamations(
+    tires: list[Tire], dossiers: DossiersEnMemoire | None = None, max_messages: int = 100
+) -> tuple[ReclamationsGcp, AbonnementEnMemoire]:
     abonnement = AbonnementEnMemoire(tires)
     service = ReclamationsGcp(
-        abonnement, fiches or FichesEnMemoire(), BackOfficeEnMemoire(), max_messages
+        abonnement, dossiers or DossiersEnMemoire(), BackOfficeEnMemoire(), max_messages
     )
     return service, abonnement
 
@@ -40,7 +43,7 @@ async def test_reclamations_par_commande_dans_l_ordre_d_envoi() -> None:
         ]
     )
 
-    lues = {r.commande: r for r in await service.en_attente()}
+    lues = {r.numero_commande: r for r in await service.en_attente()}
 
     assert [m.id for m in lues[A].messages] == ["vocal", "photo"]
     assert lues[A].messages[0].vocal is True
@@ -61,7 +64,7 @@ async def test_message_republie_une_seule_fois_avec_ses_deux_ack_ids() -> None:
 
 
 async def test_reclamation_porte_les_analyses_existantes() -> None:
-    fiches = FichesEnMemoire()
+    dossiers = DossiersEnMemoire()
     ancienne = Analyse(
         message_id="m0",
         type="text",
@@ -71,8 +74,8 @@ async def test_reclamation_porte_les_analyses_existantes() -> None:
         compris="cassé",
         modele="x",
     )
-    fiches.enregistrer(FICHE_FINALE.model_copy(update={"commande": A, "analyses": [ancienne]}))
-    service, _ = reclamations([Tire("k1", message_pubsub("m1", A, 100))], fiches)
+    dossiers.enregistrer(DOSSIER.model_copy(update={"numero_commande": A, "analyses": [ancienne]}))
+    service, _ = reclamations([Tire("k1", message_pubsub("m1", A, 100))], dossiers)
 
     (reclamation,) = await service.en_attente()
 
@@ -94,33 +97,38 @@ async def test_message_hors_contrat_confirme_et_ignore() -> None:
 
 
 async def test_enregistrer_et_confirmer() -> None:
-    fiches = FichesEnMemoire()
-    service, abonnement = reclamations([], fiches)
+    dossiers = DossiersEnMemoire()
+    service, abonnement = reclamations([], dossiers)
 
-    await service.enregistrer(FICHE_FINALE.model_copy(update={"commande": A}))
+    await service.enregistrer(DOSSIER)
     await service.confirmer(["k1"])
 
-    assert fiches.fiches[A] == FICHE_FINALE
+    assert dossiers.dossiers[A] == DOSSIER
     assert abonnement.confirmes == ["k1"]
 
 
-def test_toute_la_commande_sans_coordonnees_personnelles() -> None:
-    commande = resumer_commande(A, COMMANDE_MUNOZ)
+def back_office(statut: int, corps: dict) -> BackOfficeHttp:
+    transport = httpx.MockTransport(lambda _: httpx.Response(statut, json=corps))
+    return BackOfficeHttp(httpx.Client(transport=transport), "https://back-office")
 
-    assert commande.trouvee is True
-    assert commande.client == "Alex Munoz"
-    assert commande.commande["payments"][0]["status"] == "succeeded"
-    assert commande.commande["shipments"][0]["delivered_at"] == "2026-06-10"
-    assert commande.commande["customer"] == {"id": 625, "first_name": "Alex", "last_name": "Munoz"}
+
+def test_toute_la_commande_sans_coordonnees_personnelles() -> None:
+    commande = back_office(200, reponse_api()).commande("BA-2026-000002")
+
+    assert commande.customer.nom_complet == "Camille Exemple"
+    assert commande.payments[0].status == "succeeded"
     transmis = commande.model_dump_json()
-    for coordonnee in ("x@y.fr", "0600000000", "rue des Lilas", "75001", "Paris"):
+    for coordonnee in COORDONNEES.values():
         assert coordonnee not in transmis
+
+
+def test_une_commande_absente_du_back_office_vaut_none() -> None:
+    assert back_office(404, {"detail": "inconnue"}).commande(A) is None
 
 
 async def test_commande_inconnue() -> None:
     service, _ = reclamations([])
-    commande = await service.commande("BA-0000-000000")
-    assert commande.trouvee is False
+    assert await service.commande("BA-0000-000000") is None
 
 
 async def test_lot_suivant_quand_le_premier_n_est_qu_illisible() -> None:

@@ -1,6 +1,6 @@
 {
  "reclamation": {
-  "commande": "BA-2026-000003",
+  "numero_commande": "BA-2026-000003",
   "messages": [
    {
     "id": "test-1",

@@ -39,5 +39,5 @@ async def test_le_traitement_suit_le_probleme_sans_autre_appel_au_modele(
 
     await passage(contexte(depot, chat=chat))
 
-    assert depot.fiches[COMMANDE].traitement == Traitement(traitement)
+    assert depot.dossiers[COMMANDE].traitement == Traitement(traitement)
     assert depot.journal == [f"enregistrer:{COMMANDE}", "confirmer"]

@@ -4,7 +4,7 @@ import httpx
 from google.cloud import firestore, pubsub_v1
 
 from agent_reclamation.acces.back_office import BackOfficeHttp
-from agent_reclamation.acces.firestore import FichesFirestore
+from agent_reclamation.acces.firestore import DossiersFirestore
 from agent_reclamation.acces.pubsub import PubSubAbonnement
 from agent_reclamation.acces.reclamations import ReclamationsGcp
 from agent_reclamation.config import Reglages
@@ -17,7 +17,7 @@ DELAI_BACK_OFFICE_SECONDES = 10
 def reclamations(reglages: Reglages) -> ReclamationsGcp:
     return ReclamationsGcp(
         PubSubAbonnement(pubsub_v1.SubscriberClient(), reglages.chemin_abonnement),
-        FichesFirestore(firestore.Client(project=reglages.project_id)),
+        DossiersFirestore(firestore.Client(project=reglages.project_id)),
         BackOfficeHttp(httpx.Client(timeout=DELAI_BACK_OFFICE_SECONDES), reglages.back_office_url),
     )
 

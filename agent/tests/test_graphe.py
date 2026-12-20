@@ -2,12 +2,12 @@ import pytest
 
 from agent_reclamation.graphe.aretes.router_analyses import router_analyses
 from agent_reclamation.graphe.construction import construire_graphe
-from agent_reclamation.graphe.noeuds.enregistrer import COMMANDE_INTROUVABLE
-from agent_reclamation.graphe.noeuds.rediger_fiche import pour_lecture
+from agent_reclamation.graphe.noeuds.rediger_fiche import pour_lecture, preparer_lecture
 from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.bilan import Bilan, Statut
-from agent_reclamation.modeles.commande import CommandeInfo
+from agent_reclamation.modeles.commande import COMMANDE_INTROUVABLE
 from agent_reclamation.modeles.etat import Entree
+from agent_reclamation.modeles.reclamation import Reclamation
 from agent_reclamation.passage import passage
 
 from doubles_agent import (
@@ -23,12 +23,13 @@ from doubles_agent import (
     modele,
     reclamation,
 )
+from doubles_commande import commande
 
 
 async def test_aucun_message() -> None:
     depot = ReclamationsEnMemoire([])
     assert await passage(contexte(depot)) == Bilan()
-    assert depot.fiches == {}
+    assert depot.dossiers == {}
 
 
 async def test_vocal_et_photo_donnent_une_fiche_puis_confirmation() -> None:
@@ -39,13 +40,13 @@ async def test_vocal_et_photo_donnent_une_fiche_puis_confirmation() -> None:
 
     bilan = await passage(contexte(depot, analyseur))
 
-    fiche = depot.fiches[COMMANDE]
-    assert fiche.probleme == "produit_abime"
-    assert fiche.traitement == "produit"
-    assert fiche.client == "Alex Munoz"
-    assert fiche.nb_messages == 2
-    assert [a.message_id for a in fiche.analyses] == ["vocal", "photo"]
-    assert fiche.version == VERSION
+    dossier = depot.dossiers[COMMANDE]
+    assert dossier.fiche.probleme == "produit_abime"
+    assert dossier.traitement == "produit"
+    assert dossier.client == "Alex Munoz"
+    assert dossier.statut_commande == "delivered"
+    assert [a.message_id for a in dossier.analyses] == ["vocal", "photo"]
+    assert dossier.version == VERSION
     assert sorted(appel[0] for appel in analyseur.appels) == ["photo", "vocal"]
     assert depot.journal == [f"enregistrer:{COMMANDE}", "confirmer"]
     assert sorted(depot.confirmes) == ["ack-photo", "ack-vocal"]
@@ -69,7 +70,7 @@ async def test_message_deja_analyse_confirme_sans_reanalyse() -> None:
     bilan = await passage(contexte(depot, analyseur, chat=modele()))
 
     assert analyseur.appels == []
-    assert depot.fiches == {}
+    assert depot.dossiers == {}
     assert depot.confirmes == ["ack-2"]
     assert bilan.reclamations[0].statut == Statut.DOUBLON
 
@@ -80,17 +81,17 @@ async def test_panne_d_analyse_aucune_confirmation() -> None:
     bilan = await passage(contexte(depot, AnalyseurSimule(echoue_sur={"vocal"})))
 
     assert depot.confirmes == []
-    assert depot.fiches == {}
+    assert depot.dossiers == {}
     assert bilan.reclamations[0].statut == Statut.ECHEC
 
 
 async def test_une_reclamation_en_echec_n_empeche_pas_les_autres() -> None:
-    autre = reclamation([message("ok", "text", 1)], commande="BA-2026-000077")
+    autre = reclamation([message("ok", "text", 1)], numero_commande="BA-2026-000077")
     depot = ReclamationsEnMemoire([reclamation([message("ko", "audio", 1)]), autre])
 
     await passage(contexte(depot, AnalyseurSimule(echoue_sur={"ko"})))
 
-    assert list(depot.fiches) == ["BA-2026-000077"]
+    assert list(depot.dossiers) == ["BA-2026-000077"]
     assert depot.confirmes == ["ack-ok"]
 
 
@@ -99,13 +100,13 @@ async def test_commande_introuvable_signalee_dans_les_incoherences() -> None:
 
     await passage(contexte(depot))
 
-    fiche = depot.fiches[COMMANDE]
-    assert fiche.client is None
-    assert fiche.incoherences == [COMMANDE_INTROUVABLE]
+    dossier = depot.dossiers[COMMANDE]
+    assert dossier.client is None
+    assert dossier.fiche.incoherences == [COMMANDE_INTROUVABLE]
 
 
 async def test_outil_lire_commande_puis_fiche() -> None:
-    autre = CommandeInfo(numero="BA-2026-000077", trouvee=True, client="Alex Munoz")
+    autre = commande("BA-2026-000077")
     depot = ReclamationsEnMemoire([], commandes={"BA-2026-000077": autre})
     chat = modele(appel_outil("lire_commande", {"numero": "BA-2026-000077"}), appel_fiche())
     graphe = construire_graphe()
@@ -184,8 +185,8 @@ async def test_entree_json_validee_et_typee() -> None:
 
     fin = await construire_graphe().ainvoke(entree, context=contexte(ReclamationsEnMemoire([])))
 
-    assert fin["reclamation"].commande == COMMANDE
-    assert fin["fiche"].nb_messages == 1
+    assert fin["reclamation"].numero_commande == COMMANDE
+    assert len(fin["dossier"].analyses) == 1
 
 
 async def test_le_passage_vide_la_file_lot_apres_lot() -> None:
@@ -194,10 +195,10 @@ async def test_le_passage_vide_la_file_lot_apres_lot() -> None:
             super().__init__([])
             self._lots = [
                 [reclamation([message("m1", "text", 1)])],
-                [reclamation([message("m2", "text", 2)], commande="BA-2026-000077")],
+                [reclamation([message("m2", "text", 2)], numero_commande="BA-2026-000077")],
             ]
 
-        async def en_attente(self):
+        async def en_attente(self) -> list[Reclamation]:
             return self._lots.pop(0) if self._lots else []
 
     depot = DeuxLots()
@@ -214,4 +215,10 @@ async def test_le_modele_ne_peut_pas_declarer_la_commande_introuvable() -> None:
 
     await passage(contexte(depot, chat=chat))
 
-    assert depot.fiches[COMMANDE].incoherences == []
+    assert depot.dossiers[COMMANDE].fiche.incoherences == []
+
+
+def test_le_modele_sait_que_la_commande_est_introuvable() -> None:
+    etat = {"reclamation": reclamation([]), "analyses": [], "commande": None}
+
+    assert preparer_lecture(etat)["back_office"] == COMMANDE_INTROUVABLE

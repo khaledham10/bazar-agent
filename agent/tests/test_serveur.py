@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -10,7 +12,7 @@ REGLAGES = Reglages(project_id="metal-calculus-508111-p8", commit="abc1234")
 
 
 @pytest.fixture
-def depot():
+def depot() -> Iterator[ReclamationsEnMemoire]:
     depot = ReclamationsEnMemoire([reclamation([message("m1", "text", 1)])])
     serveur.app.dependency_overrides = {
         serveur.lire_reglages: lambda: REGLAGES,
@@ -20,7 +22,7 @@ def depot():
     serveur.app.dependency_overrides = {}
 
 
-def test_sante_ne_lit_rien(depot) -> None:
+def test_sante_ne_lit_rien(depot: ReclamationsEnMemoire) -> None:
     with TestClient(serveur.app) as http:
         reponse = http.get("/sante")
 
@@ -33,7 +35,7 @@ def test_sante_ne_lit_rien(depot) -> None:
     assert depot.confirmes == []
 
 
-def test_passage_renvoie_le_bilan(depot) -> None:
+def test_passage_renvoie_le_bilan(depot: ReclamationsEnMemoire) -> None:
     with TestClient(serveur.app) as http:
         reponse = http.post("/passages")
 

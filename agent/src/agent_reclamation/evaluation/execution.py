@@ -13,7 +13,8 @@ from langgraph.types import Command
 
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.evaluation.golden import Cas
-from agent_reclamation.graphe.noeuds.rediger_fiche import dossier
+from agent_reclamation.graphe.construction import GrapheReclamation
+from agent_reclamation.graphe.noeuds.rediger_fiche import preparer_lecture
 from agent_reclamation.modeles.etat import Entree
 from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.typage import JsonObject
@@ -41,7 +42,7 @@ class OutilsAppeles(AsyncCallbackHandler):
         self._en_cours: dict[UUID, JsonObject] = {}
 
     async def on_tool_start(
-        self, serialized: dict[str, Any], input_str: str, *, run_id: UUID, **_: Any
+        self, serialized: JsonObject, input_str: str, *, run_id: UUID, **_: Any
     ) -> None:
         nom = serialized.get("name", "?")
         self.noms.append(nom)
@@ -53,7 +54,7 @@ class OutilsAppeles(AsyncCallbackHandler):
             self.resultats.append({**appel, "resultat": texte_rendu(output)})
 
 
-def texte_rendu(sortie: Any) -> Any:
+def texte_rendu(sortie: object) -> object:
     """Ce que l'outil a rendu au modèle : le contenu du `ToolMessage`, y compris quand l'outil
     renvoie une `Command` qui met aussi à jour l'état (`reanalyser_media`)."""
     if isinstance(sortie, Command):
@@ -64,7 +65,7 @@ def texte_rendu(sortie: Any) -> Any:
     return sortie
 
 
-async def jouer(graphe, contexte: Contexte, cas: Cas) -> Passage:
+async def jouer(graphe: GrapheReclamation, contexte: Contexte, cas: Cas) -> Passage:
     passage, outils = Passage(), OutilsAppeles()
     lu: JsonObject = {"reclamation": cas.reclamation, "analyses": []}
     debut = time.monotonic()
@@ -80,13 +81,14 @@ async def jouer(graphe, contexte: Contexte, cas: Cas) -> Passage:
                 ecrit = ecrit or {}
                 passage.cout_usd += ecrit.get("cout_usd", 0.0)
                 passage.jetons += ecrit.get("jetons", 0)
-                passage.fiche = ecrit.get("fiche", passage.fiche)
+                if "dossier" in ecrit:
+                    passage.fiche = ecrit["dossier"].fiche
                 lu["analyses"] += ecrit.get("analyses", [])
-                if "commande_info" in ecrit:
-                    lu["commande_info"] = ecrit["commande_info"]
+                if "commande" in ecrit:
+                    lu["commande"] = ecrit["commande"]
     except Exception as error:  # le rapport compte l'échec, l'évaluation continue
         passage.erreur = f"{type(error).__name__}: {error}"[:300]
     passage.outils = outils.noms
-    passage.entrees = {**dossier(lu), "outils_appeles": outils.resultats}
+    passage.entrees = {**preparer_lecture(lu), "outils_appeles": outils.resultats}
     passage.duree_s = time.monotonic() - debut
     return passage

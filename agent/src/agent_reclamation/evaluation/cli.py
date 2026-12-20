@@ -20,12 +20,13 @@ from agent_reclamation.config import Reglages
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.evaluation import campagne, golden, rapport_html
 from agent_reclamation.evaluation.mesure import CHAMPS, mesurer, rapport_markdown
-from agent_reclamation.evaluation.rejeu import HistoriqueChat, ReclamationsRejeu, rejouer
+from agent_reclamation.evaluation.rejeu import Execution, HistoriqueChat, ReclamationsRejeu, rejouer
 from agent_reclamation.evaluation.scores import Seuils
 from agent_reclamation.graphe.construction import construire_graphe
 from agent_reclamation.llm import clients
 from agent_reclamation.modeles.reclamation import Reclamation
 from agent_reclamation.modeles.version import Version
+from agent_reclamation.typage import JsonObject
 
 DOSSIER = Path(os.environ.get("BAZAR_EVAL_DIR", "eval"))
 CORRIGE = DOSSIER / "corrige.yaml"
@@ -83,13 +84,15 @@ async def lancer_golden(reglages: Reglages, modeles: list[str], sortie: Path) ->
     print(f"Rapport : {sortie / 'rapport.html'}")
 
 
-async def produire(reglages: Reglages, modele: str, reclamations: list[Reclamation]):
+async def produire(
+    reglages: Reglages, modele: str, reclamations: list[Reclamation]
+) -> list[Execution]:
     rejeu = ReclamationsRejeu(httpx.Client(timeout=10), BACK_OFFICE)
     graphe = construire_graphe()
     contexte = contexte_rejeu(reglages, modele, rejeu)
     limite = asyncio.Semaphore(CONCURRENCE)
 
-    async def une(reclamation: Reclamation):
+    async def une(reclamation: Reclamation) -> Execution:
         async with limite:
             return await rejouer(graphe, contexte, reclamation)
 
@@ -106,7 +109,9 @@ def contexte_rejeu(reglages: Reglages, modele: str, rejeu: ReclamationsRejeu) ->
     )
 
 
-async def creer_gabarit(reglages: Reglages, reclamations: list[str], modele: str, ecraser: bool):
+async def creer_gabarit(
+    reglages: Reglages, reclamations: list[str], modele: str, ecraser: bool
+) -> None:
     if CORRIGE.exists() and not ecraser:
         raise SystemExit(f"{CORRIGE} existe déjà : --ecraser pour le remplacer")
     historique = HistoriqueChat(firestore.Client(project=reglages.project_id))
@@ -124,7 +129,7 @@ async def creer_gabarit(reglages: Reglages, reclamations: list[str], modele: str
     print(f"{len(entrees)} réclamations dans {CORRIGE}")
 
 
-def entree_gabarit(execution) -> dict:
+def entree_gabarit(execution: Execution) -> JsonObject:
     fiche = execution.fiche or {}
     attendu = {champ: fiche.get(champ) for champ in CHAMPS if champ != "commande"}
     attendu |= {"client": fiche.get("client"), "autre_commande": fiche.get("autre_commande")}

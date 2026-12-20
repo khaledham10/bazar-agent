@@ -20,4 +20,4 @@ TRAITEMENT_PAR_PROBLEME: dict[Probleme, Traitement] = {
 
 
 def aiguiller(etat: Etat) -> JsonObject:
-    return {"traitement": TRAITEMENT_PAR_PROBLEME[etat["fiche_redigee"].probleme]}
+    return {"traitement": TRAITEMENT_PAR_PROBLEME[etat["fiche"].probleme]}

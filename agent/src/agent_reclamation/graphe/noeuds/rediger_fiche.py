@@ -1,6 +1,6 @@
 """Nœud `rediger_fiche` : un agent LangChain (`create_agent`) lit le dossier de la réclamation,
 appelle au besoin ses outils (`lire_commande`, `reanalyser_media`), puis rend la fiche au format
-`FicheModele` (`ToolStrategy`). Au-delà de `max_tours` appels au modèle : échec."""
+`Fiche` (`ToolStrategy`). Au-delà de `max_tours` appels au modèle : échec."""
 
 import json
 import logging
@@ -17,8 +17,9 @@ from agent_reclamation.consignes.fiche import FICHE
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.llm.cout import cout_usd
 from agent_reclamation.modeles.analyse import Analyse
+from agent_reclamation.modeles.commande import COMMANDE_INTROUVABLE
 from agent_reclamation.modeles.etat import Etat, EtatRedaction
-from agent_reclamation.modeles.fiche import FicheModele
+from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.outils.catalogue import OUTILS
 from agent_reclamation.typage import JsonObject
 
@@ -31,14 +32,16 @@ async def rediger_fiche(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
         contexte.modele_chat,
         tools=OUTILS,
         system_prompt=f"{CONTEXTE}\n\n{FICHE}",
-        response_format=ToolStrategy(FicheModele),
+        response_format=ToolStrategy(Fiche),
         state_schema=EtatRedaction,
         context_schema=Contexte,
         name="redacteur",
     )
     fin = await redacteur.ainvoke(
         {
-            "messages": [HumanMessage(json.dumps(dossier(etat), ensure_ascii=False, indent=1))],
+            "messages": [
+                HumanMessage(json.dumps(preparer_lecture(etat), ensure_ascii=False, indent=1))
+            ],
             "reclamation": etat["reclamation"],
             "analyses": etat["analyses"],
             "cout_usd": 0.0,
@@ -52,21 +55,21 @@ async def rediger_fiche(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
     cout = fin["cout_usd"] + sum(cout_message(m, contexte.version.modele) for m in reponses)
     jetons = fin["jetons"] + sum((m.usage_metadata or {}).get("total_tokens", 0) for m in reponses)
     journal.info(logger, "fiche rédigée", appels_modele=len(reponses), cout_usd=round(cout, 5))
-    return {"fiche_redigee": fin["structured_response"], "cout_usd": cout, "jetons": jetons}
+    return {"fiche": fin["structured_response"], "cout_usd": cout, "jetons": jetons}
 
 
-def dossier(etat: Etat) -> JsonObject:
+def preparer_lecture(etat: Etat) -> JsonObject:
     """Ce que le modèle lit : la commande et toutes les analyses, dans l'ordre d'envoi."""
     reclamation = etat["reclamation"]
     analyses = sorted(
         [*reclamation.analyses_existantes, *etat["analyses"]], key=lambda a: a.envoye_a
     )
-    info = etat.get("commande_info")
+    commande = etat.get("commande")
     # Légende écrite d'un média : l'analyse peut en omettre une partie, on la donne telle quelle.
     textes = {m.id: m.texte for m in reclamation.messages if m.texte and m.media}
     return {
-        "commande": reclamation.commande,
-        "back_office": info.model_dump(mode="json") if info else None,
+        "commande": reclamation.numero_commande,
+        "back_office": commande.model_dump(mode="json") if commande else COMMANDE_INTROUVABLE,
         "messages": [pour_lecture(a, textes.get(a.message_id)) for a in analyses],
     }
 

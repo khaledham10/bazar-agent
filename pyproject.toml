@@ -27,7 +27,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["agent_reclamation"]
-known-local-folder = ["doubles_agent", "doubles_boite"]
+known-local-folder = ["doubles_agent", "doubles_boite", "doubles_commande"]
 
 [tool.pytest.ini_options]
 addopts = "-q"

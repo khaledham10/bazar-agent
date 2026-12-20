@@ -3,8 +3,12 @@ import io
 import json
 import logging
 
+from langchain_core.language_models import BaseChatModel
+
 from agent_reclamation import journal
 from agent_reclamation.passage import passage, trace
+from agent_reclamation.ports import Analyseur, Reclamations
+from agent_reclamation.typage import JsonObject
 
 from doubles_agent import (
     VERSION,
@@ -18,7 +22,9 @@ from doubles_agent import (
 )
 
 
-def lignes_du_passage(depot, analyseur=None, chat=None) -> list[dict]:
+def lignes_du_passage(
+    depot: Reclamations, analyseur: Analyseur | None = None, chat: BaseChatModel | None = None
+) -> list[JsonObject]:
     tampon = io.StringIO()
     sortie = logging.StreamHandler(tampon)
     sortie.setFormatter(journal.FormatJson())
@@ -35,7 +41,7 @@ def lignes_du_passage(depot, analyseur=None, chat=None) -> list[dict]:
 
 
 def test_chaque_ligne_d_une_reclamation_porte_ses_identifiants() -> None:
-    autre = reclamation([message("t", "text", 1)], commande="BA-2026-000077")
+    autre = reclamation([message("t", "text", 1)], numero_commande="BA-2026-000077")
     depot = ReclamationsEnMemoire([reclamation([message("v", "audio", 1)]), autre])
     chat = modele(appel_fiche(), appel_fiche())
 
@@ -59,7 +65,7 @@ def test_une_ligne_par_etape_dans_l_ordre() -> None:
         "message analysé",
         "commande lue",
         "fiche rédigée",
-        "fiche enregistrée",
+        "dossier enregistré",
         "messages confirmés",
         "réclamation terminée",
     ]

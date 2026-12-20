@@ -8,9 +8,10 @@ from google.cloud import firestore
 
 from agent_reclamation.acces.back_office import BackOfficeHttp
 from agent_reclamation.contexte import Contexte
-from agent_reclamation.modeles.commande import CommandeInfo
+from agent_reclamation.graphe.construction import GrapheReclamation
+from agent_reclamation.modeles.commande import Commande
+from agent_reclamation.modeles.dossier import Dossier
 from agent_reclamation.modeles.etat import Entree
-from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.modeles.reclamation import Media, Message, Reclamation
 from agent_reclamation.typage import JsonObject
 
@@ -31,7 +32,9 @@ class HistoriqueChat:
         documents = self._claims.document(commande).collection(MESSAGES).stream()
         messages = [(d.id, d.to_dict() or {}) for d in documents]
         acceptes = [message_du_chat(i, m) for i, m in messages if m.get("is_accepted")]
-        return Reclamation(commande=commande, messages=sorted(acceptes, key=lambda m: m.envoye_a))
+        return Reclamation(
+            numero_commande=commande, messages=sorted(acceptes, key=lambda m: m.envoye_a)
+        )
 
 
 def message_du_chat(message_id: str, document: JsonObject) -> Message:
@@ -54,18 +57,18 @@ class ReclamationsRejeu:
 
     def __init__(self, client_http: httpx.Client, url_back_office: str) -> None:
         self._back_office = BackOfficeHttp(client_http, url_back_office)
-        self.fiches: dict[str, Fiche] = {}
+        self.dossiers: dict[str, Dossier] = {}
 
     async def en_attente(self) -> list[Reclamation]:
         return []
 
-    async def enregistrer(self, fiche: Fiche) -> None:
-        self.fiches[fiche.commande] = fiche
+    async def enregistrer(self, dossier: Dossier) -> None:
+        self.dossiers[dossier.numero_commande] = dossier
 
     async def confirmer(self, ack_ids: list[str]) -> None:
         return None
 
-    async def commande(self, numero: str) -> CommandeInfo:
+    async def commande(self, numero: str) -> Commande | None:
         return self._back_office.commande(numero)
 
 
@@ -82,14 +85,21 @@ class Execution:
         return vars(self)
 
 
-async def rejouer(graphe, contexte: Contexte, reclamation: Reclamation) -> Execution:
+async def rejouer(
+    graphe: GrapheReclamation, contexte: Contexte, reclamation: Reclamation
+) -> Execution:
     modele = contexte.version.modele
     debut = time.monotonic()
     try:
         fin = await graphe.ainvoke(Entree(reclamation=reclamation), context=contexte)
     except Exception as error:  # le rapport compte l'échec, le rejeu continue
         duree = time.monotonic() - debut
-        return Execution(reclamation.commande, modele, None, 0.0, duree, str(error))
-    fiche = fin["fiche"].model_dump(mode="json") if "fiche" in fin else None
+        return Execution(reclamation.numero_commande, modele, None, 0.0, duree, str(error))
+    fiche = fiche_a_mesurer(fin["dossier"]) if "dossier" in fin else None
     duree = time.monotonic() - debut
-    return Execution(reclamation.commande, modele, fiche, fin["cout_usd"], duree)
+    return Execution(reclamation.numero_commande, modele, fiche, fin["cout_usd"], duree)
+
+
+def fiche_a_mesurer(dossier: Dossier) -> JsonObject:
+    """La fiche et le client trouvé : ce que le corrigé compare."""
+    return {**dossier.fiche.model_dump(mode="json"), "client": dossier.client}

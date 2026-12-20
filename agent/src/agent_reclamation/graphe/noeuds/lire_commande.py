@@ -13,6 +13,11 @@ logger = logging.getLogger(__name__)
 
 
 async def lire_commande(etat: Etat, runtime: Runtime[Contexte]) -> JsonObject:
-    info = await runtime.context.reclamations.commande(etat["reclamation"].commande)
-    journal.info(logger, "commande lue", trouvee=info.trouvee, statut=info.statut)
-    return {"commande_info": info}
+    commande = await runtime.context.reclamations.commande(etat["reclamation"].numero_commande)
+    journal.info(
+        logger,
+        "commande lue",
+        trouvee=commande is not None,
+        statut=commande.status if commande else None,
+    )
+    return {"commande": commande}

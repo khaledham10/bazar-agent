@@ -7,10 +7,10 @@ réclamations traitées en parallèle.
 import asyncio
 import logging
 
-from agent_reclamation.acces.ports import Abonnement, BackOffice, Fiches
+from agent_reclamation.acces.ports import Abonnement, BackOffice, Dossiers
 from agent_reclamation.acces.pubsub import MessageIllisibleError, Tire, lire_message
-from agent_reclamation.modeles.commande import CommandeInfo
-from agent_reclamation.modeles.fiche import Fiche
+from agent_reclamation.modeles.commande import Commande
+from agent_reclamation.modeles.dossier import Dossier
 from agent_reclamation.modeles.reclamation import Message, Reclamation
 
 logger = logging.getLogger(__name__)
@@ -24,25 +24,25 @@ class ReclamationsGcp:
     def __init__(
         self,
         abonnement: Abonnement,
-        fiches: Fiches,
+        dossiers: Dossiers,
         back_office: BackOffice,
         max_messages: int = MAX_MESSAGES,
     ) -> None:
         self._abonnement = abonnement
-        self._fiches = fiches
+        self._dossiers = dossiers
         self._back_office = back_office
         self._max_messages = max_messages
 
     async def en_attente(self) -> list[Reclamation]:
         return await asyncio.to_thread(self._en_attente)
 
-    async def enregistrer(self, fiche: Fiche) -> None:
-        await asyncio.to_thread(self._fiches.enregistrer, fiche)
+    async def enregistrer(self, dossier: Dossier) -> None:
+        await asyncio.to_thread(self._dossiers.enregistrer, dossier)
 
     async def confirmer(self, ack_ids: list[str]) -> None:
         await asyncio.to_thread(self._abonnement.confirmer, ack_ids)
 
-    async def commande(self, numero: str) -> CommandeInfo:
+    async def commande(self, numero: str) -> Commande | None:
         return await asyncio.to_thread(self._back_office.commande, numero)
 
     def _en_attente(self) -> list[Reclamation]:
@@ -56,9 +56,9 @@ class ReclamationsGcp:
         par_commande = regrouper(lus)
         return [
             Reclamation(
-                commande=commande,
+                numero_commande=commande,
                 messages=messages,
-                analyses_existantes=self._fiches.analyses(commande),
+                analyses_existantes=self._dossiers.analyses(commande),
             )
             for commande, messages in par_commande.items()
         ]

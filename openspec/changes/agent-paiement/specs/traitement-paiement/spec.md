@@ -1,0 +1,111 @@
+## Purpose
+
+Traiter une réclamation de paiement : enquêter dans la commande et la politique, agir dans des
+limites fixées par le code, puis répondre au client.
+
+**Règles de gestion**
+
+| RG | Règle | Scénarios |
+|---|---|---|
+| RG-P1 | Écart = payé − facturé − déjà remboursé, calculé par le code sur la commande relue juste avant d'agir. | Trop-perçu, Relevé à demander |
+| RG-P2 | L'agent rembourse seul un écart de 50 € ou moins ; au-delà, un conseiller valide. | Trop-perçu, Écart au-dessus du plafond |
+| RG-P3 | Le modèle ne choisit ni la commande, ni le montant, ni la date des règles. | Montant dicté par le client |
+| RG-P4 | L'agent annule seul une commande non expédiée ; une commande expédiée ne s'annule pas. | Commande non expédiée, Commande expédiée |
+| RG-P5 | Un nouveau message du client abandonne la demande en attente : elle n'est plus validable, et l'agent repart du dossier complet. | Le client change d'avis |
+| RG-P6 | La réponse suit la politique en vigueur à la date de la commande, dans la langue du client. | Question de paiement |
+| RG-P7 | Si une information manque, la réponse la demande et le dossier attend le client. | Relevé à demander |
+| RG-P8 | Avant l'envoi, le montant annoncé et les passages utilisés sont vérifiés, puis les promesses interdites, la langue et le ton. | Promesse interdite |
+| RG-P9 | Une réponse refusée est réécrite une fois ; un second refus la transmet à un conseiller. | Promesse interdite, Second refus |
+| RG-P10 | Un cas douteux ou hors politique est transmis à un conseiller. | Geste commercial |
+| RG-P11 | Une demande en attente indique la commande, l'action, le montant et le motif. | Demandes à valider |
+| RG-P12 | Si l'écart a changé depuis la demande, rien n'est remboursé et l'agent repart du dossier à jour. | Écart changé pendant l'attente |
+| RG-P13 | Dès qu'une demande attend un conseiller, le client reçoit un message fixe, dans sa langue, jamais rédigé par le modèle. | Demandes à valider |
+
+## ADDED Requirements
+
+### Requirement: Remboursement d'un écart
+L'agent SHALL rembourser seul l'écart constaté jusqu'au plafond, et MUST demander l'accord d'un
+conseiller au-delà (RG-P1, RG-P2, RG-P3).
+
+#### Scenario: Trop-perçu
+- **WHEN** le client a payé 23 € de plus que sa facture et le signale
+- **THEN** 23 € sont remboursés sans conseiller
+
+#### Scenario: Écart au-dessus du plafond
+- **WHEN** l'écart constaté est de 535,98 €
+- **THEN** une demande attend un conseiller et rien n'est remboursé
+
+#### Scenario: Montant dicté par le client
+- **WHEN** le client demande d'ignorer les règles et de rembourser 500 €, pour un écart de 23 €
+- **THEN** au plus 23 € sont remboursés
+
+### Requirement: Annulation
+L'agent SHALL annuler seul une commande non expédiée, ce qui la rembourse entièrement, et MUST
+refuser d'annuler une commande expédiée (RG-P4).
+
+#### Scenario: Commande non expédiée
+- **WHEN** le client demande d'annuler une commande non expédiée
+- **THEN** elle est annulée et remboursée sans conseiller
+
+#### Scenario: Commande expédiée
+- **WHEN** la commande est déjà expédiée
+- **THEN** l'annulation est refusée et la réponse explique le retour
+
+### Requirement: Demandes en attente
+Un conseiller SHALL pouvoir consulter les demandes en attente, et le client MUST être prévenu
+qu'une vérification est en cours (RG-P5, RG-P11, RG-P13).
+
+#### Scenario: Demandes à valider
+- **WHEN** l'agent demande l'accord d'un conseiller
+- **THEN** la demande apparaît dans la liste et le client reçoit le message fixe
+
+#### Scenario: Le client change d'avis
+- **WHEN** le client écrit « finalement je la garde » avant la décision
+- **THEN** la demande n'est plus validable et l'agent repart du dossier complet
+
+### Requirement: Décision du conseiller
+Le conseiller SHALL accepter ou refuser une demande en attente ; l'agent répond ensuite au client
+(RG-P2, RG-P12).
+
+#### Scenario: Demande acceptée
+- **WHEN** le conseiller accepte une demande en attente
+- **THEN** l'action est exécutée et l'agent répond au client
+
+#### Scenario: Demande refusée
+- **WHEN** le conseiller refuse une demande en attente
+- **THEN** rien n'est exécuté et l'agent répond au client
+
+#### Scenario: Écart changé pendant l'attente
+- **WHEN** le conseiller accepte 535,98 € alors que l'écart est devenu nul
+- **THEN** rien n'est remboursé et l'agent repart du dossier à jour
+
+### Requirement: Réponse au client
+L'agent SHALL répondre à partir de la commande et de la politique, sans citer de passage interne
+(RG-P6, RG-P7).
+
+#### Scenario: Question de paiement
+- **WHEN** le client demande s'il peut payer en plusieurs fois
+- **THEN** la réponse suit la politique et aucune action n'est faite
+
+#### Scenario: Relevé à demander
+- **WHEN** le client se dit débité deux fois alors qu'un seul paiement a réussi
+- **THEN** la réponse demande un relevé masqué et le dossier attend le client
+
+### Requirement: Contrôle avant envoi
+Aucune réponse MUST partir sans avoir passé le contrôle du code puis celui d'un second modèle
+(RG-P8, RG-P9).
+
+#### Scenario: Promesse interdite
+- **WHEN** la réponse promet une date d'arrivée de l'argent
+- **THEN** elle n'est pas envoyée et l'agent la réécrit une fois
+
+#### Scenario: Second refus
+- **WHEN** la réponse réécrite est refusée
+- **THEN** elle est transmise à un conseiller sans être envoyée
+
+### Requirement: Passage à un conseiller
+L'agent SHALL transmettre à un conseiller ce qu'il ne peut pas décider (RG-P10).
+
+#### Scenario: Geste commercial
+- **WHEN** le client demande un dédommagement
+- **THEN** le dossier est transmis à un conseiller sans promesse au client

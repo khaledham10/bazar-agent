@@ -1,19 +1,24 @@
 """Doublures : réclamations en mémoire, analyseur et modèle de chat simulés."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from typing import Any, Self
 
+from langchain_core.language_models import BaseChatModel
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.modeles.analyse import Analyse, AnalyseModele
-from agent_reclamation.modeles.commande import CommandeInfo
+from agent_reclamation.modeles.commande import Commande
+from agent_reclamation.modeles.dossier import Dossier
 from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.modeles.reclamation import Media, Message, Reclamation
 from agent_reclamation.modeles.valeurs import Langue, TypeMessage
 from agent_reclamation.modeles.version import Version
-from agent_reclamation.ports import AnalyseCoutee
+from agent_reclamation.ports import AnalyseCoutee, Analyseur, Reclamations
 from agent_reclamation.typage import JsonObject
+
+from doubles_commande import commande
 
 COMMANDE = "BA-2026-000003"
 VERSION = Version(commit="abc1234", modele="gemini-2.5-flash")
@@ -29,18 +34,16 @@ FICHE_ABIME = {
     "autre_commande": None,
     "incoherences": [],
 }
-FICHE_FINALE = Fiche.model_validate(
-    FICHE_ABIME
-    | {
-        "commande": COMMANDE,
-        "client": "Alex Munoz",
-        "statut_commande": "delivered",
-        "nb_messages": 1,
-        "traitement": "produit",
-        "version": {"commit": "abc1234", "modele": "gemini-2.5-flash"},
-    }
+FICHE = Fiche.model_validate(FICHE_ABIME)
+DOSSIER = Dossier(
+    numero_commande=COMMANDE,
+    client="Alex Munoz",
+    statut_commande="delivered",
+    fiche=FICHE,
+    traitement="produit",
+    version=VERSION,
 )
-MUNOZ = CommandeInfo(numero=COMMANDE, trouvee=True, client="Alex Munoz", statut="delivered")
+MUNOZ = commande(COMMANDE)
 
 
 def message(message_id: str, type_: str, envoye_a: int, ack_id: str | None = None) -> Message:
@@ -60,17 +63,19 @@ def message(message_id: str, type_: str, envoye_a: int, ack_id: str | None = Non
 def reclamation(
     messages: list[Message],
     analyses_existantes: list[Analyse] | None = None,
-    commande: str = COMMANDE,
+    numero_commande: str = COMMANDE,
 ) -> Reclamation:
     return Reclamation(
-        commande=commande, messages=messages, analyses_existantes=analyses_existantes or []
+        numero_commande=numero_commande,
+        messages=messages,
+        analyses_existantes=analyses_existantes or [],
     )
 
 
 def appel_fiche(fiche: JsonObject | None = None, call_id: str = "f1") -> AIMessage:
     return AIMessage(
         "",
-        tool_calls=[{"name": "FicheModele", "args": fiche or FICHE_ABIME, "id": call_id}],
+        tool_calls=[{"name": "Fiche", "args": fiche or FICHE_ABIME, "id": call_id}],
         usage_metadata={"input_tokens": 1000, "output_tokens": 200, "total_tokens": 1200},
     )
 
@@ -82,7 +87,7 @@ def appel_outil(nom: str, args: JsonObject, call_id: str = "o1") -> AIMessage:
 class ModeleSimule(GenericFakeChatModel):
     """Rejoue des réponses écrites d'avance ; ignore les outils liés."""
 
-    def bind_tools(self, tools, **kwargs):
+    def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> Self:
         return self
 
 
@@ -95,11 +100,11 @@ class ReclamationsEnMemoire:
     def __init__(
         self,
         en_attente: list[Reclamation],
-        commandes: dict[str, CommandeInfo] | None = None,
+        commandes: dict[str, Commande] | None = None,
     ) -> None:
         self._en_attente = en_attente
         self.commandes = commandes if commandes is not None else {COMMANDE: MUNOZ}
-        self.fiches: dict[str, Fiche] = {}
+        self.dossiers: dict[str, Dossier] = {}
         self.confirmes: list[str] = []
         self.journal: list[str] = []
         self.commandes_lues: list[str] = []
@@ -109,17 +114,17 @@ class ReclamationsEnMemoire:
         lot, self._en_attente = self._en_attente, []
         return lot
 
-    async def enregistrer(self, fiche: Fiche) -> None:
-        self.journal.append(f"enregistrer:{fiche.commande}")
-        self.fiches[fiche.commande] = fiche
+    async def enregistrer(self, dossier: Dossier) -> None:
+        self.journal.append(f"enregistrer:{dossier.numero_commande}")
+        self.dossiers[dossier.numero_commande] = dossier
 
     async def confirmer(self, ack_ids: list[str]) -> None:
         self.journal.append("confirmer")
         self.confirmes.extend(ack_ids)
 
-    async def commande(self, numero: str) -> CommandeInfo:
+    async def commande(self, numero: str) -> Commande | None:
         self.commandes_lues.append(numero)
-        return self.commandes.get(numero) or CommandeInfo.introuvable(numero)
+        return self.commandes.get(numero)
 
 
 class AnalyseurSimule:
@@ -144,7 +149,12 @@ class AnalyseurSimule:
         return AnalyseCoutee(analyse, 0.001)
 
 
-def contexte(reclamations, analyseur=None, chat=None, **reglages) -> Contexte:
+def contexte(
+    reclamations: Reclamations,
+    analyseur: Analyseur | None = None,
+    chat: BaseChatModel | None = None,
+    **reglages: int,
+) -> Contexte:
     return Contexte(
         reclamations=reclamations,
         analyseur=analyseur or AnalyseurSimule(),

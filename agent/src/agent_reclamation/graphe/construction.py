@@ -8,7 +8,10 @@
 Rien n'est confirmé avant l'enregistrement : une panne laisse les messages à Pub/Sub.
 """
 
+from typing import Any
+
 from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.graphe.aretes import router_analyses, vers_traitement
@@ -21,8 +24,11 @@ from agent_reclamation.graphe.noeuds.recevoir import recevoir
 from agent_reclamation.graphe.noeuds.rediger_fiche import rediger_fiche
 from agent_reclamation.modeles.etat import Entree, Etat
 
+type GrapheReclamation = CompiledStateGraph[Etat, Any, Entree, Etat]
+"""Le contexte reste libre : `Contexte` en service, `ContexteStudio` dans LangGraph Studio."""
 
-def construire_graphe(context_schema: type = Contexte):
+
+def construire_graphe(context_schema: type[Any] = Contexte) -> GrapheReclamation:
     graphe = StateGraph(Etat, context_schema=context_schema, input_schema=Entree)
 
     graphe.add_node("recevoir", recevoir)

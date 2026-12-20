@@ -3,19 +3,17 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from statistics import mean
-from typing import Any
 
 from agent_reclamation.evaluation.rejeu import Execution
 from agent_reclamation.llm.cout import en_euros
-
-JsonObject = dict[str, Any]
+from agent_reclamation.typage import JsonObject
 
 CHAMPS = ("commande", "probleme", "demande", "emotion", "urgence", "langue_dominante")
 SEUILS = {"commande": 0.95, "probleme": 0.85}
 LANGUES = ("darija", "francais", "arabe")
 
 
-def valeur(fiche: JsonObject | None, champ: str) -> Any:
+def valeur(fiche: JsonObject | None, champ: str) -> str | tuple[str | None, str | None] | None:
     """« commande » juste = bon client identifié et bonne autre commande citée."""
     if fiche is None:
         return None

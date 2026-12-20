@@ -10,8 +10,8 @@ from agent_reclamation.evaluation.execution import Passage, jouer
 from agent_reclamation.evaluation.golden import Cas
 from agent_reclamation.evaluation.juge import AvisJuge, Juge
 from agent_reclamation.evaluation.rejeu import ReclamationsRejeu
-from agent_reclamation.evaluation.scores import Evaluation, Seuils, resultat_cas
-from agent_reclamation.graphe.construction import construire_graphe
+from agent_reclamation.evaluation.scores import Evaluation, ResultatCas, Seuils, resultat_cas
+from agent_reclamation.graphe.construction import GrapheReclamation, construire_graphe
 from agent_reclamation.llm import clients
 from agent_reclamation.modeles.version import Version
 
@@ -22,7 +22,11 @@ CONCURRENCE = 6
 
 
 async def evaluer(
-    contexte: Contexte, juge: Juge, cas: list[Cas], seuils: Seuils, graphe=None
+    contexte: Contexte,
+    juge: Juge,
+    cas: list[Cas],
+    seuils: Seuils,
+    graphe: GrapheReclamation | None = None,
 ) -> Evaluation:
     graphe = graphe or construire_graphe()
     limite = asyncio.Semaphore(CONCURRENCE)
@@ -40,7 +44,7 @@ async def evaluer(
                 avis = None
             return passage, avis
 
-    async def un_cas(un: Cas):
+    async def un_cas(un: Cas) -> ResultatCas:
         joues = await asyncio.gather(*(passage_juge(un) for _ in range(seuils.passages)))
         return resultat_cas(un, [p for p, _ in joues], [a for _, a in joues])
 

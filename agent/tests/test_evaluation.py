@@ -12,11 +12,13 @@ from agent_reclamation.evaluation.rapport_html import rapport, recommandation
 from agent_reclamation.evaluation.scores import Evaluation, Seuils, resultat_cas
 from agent_reclamation.evaluation.verifications import champs, chemin, outils
 from agent_reclamation.graphe.construction import construire_graphe
+from agent_reclamation.modeles.fiche import Fiche
+from agent_reclamation.typage import JsonObject
 
 from doubles_agent import (
     COMMANDE,
+    FICHE,
     FICHE_ABIME,
-    FICHE_FINALE,
     ReclamationsEnMemoire,
     appel_fiche,
     appel_outil,
@@ -59,10 +61,8 @@ def cas(attendu: Attendu = ATTENDU, critique: bool = False) -> Cas:
     )
 
 
-def passage(**fiche) -> Passage:
-    return Passage(
-        fiche=FICHE_FINALE.model_copy(update=fiche), chemin=list(CHEMIN_TEXTE), outils=[]
-    )
+def passage(**fiche: object) -> Passage:
+    return Passage(fiche=FICHE.model_copy(update=fiche), chemin=list(CHEMIN_TEXTE), outils=[])
 
 
 def test_le_golden_set_se_charge() -> None:
@@ -147,7 +147,7 @@ def test_le_rapport_montre_ce_que_le_juge_a_recu_et_repondu() -> None:
 def test_le_juge_recoit_les_entrees_de_l_agent() -> None:
     entrees = {"commande": COMMANDE, "back_office": {"client": "Alex Munoz"}}
 
-    texte = entree(FICHE_FINALE, "critère", incoherence_attendue=False, entrees=entrees)
+    texte = entree(FICHE, "critère", incoherence_attendue=False, entrees=entrees)
 
     assert "ENTRÉES DE L'AGENT" in texte and "Alex Munoz" in texte and COMMANDE in texte
 
@@ -199,12 +199,14 @@ async def test_un_passage_releve_chemin_outils_et_fiche() -> None:
     assert p.entrees["outils_appeles"][0]["outil"] == "lire_commande"
     assert "BA-2026-000077" in p.entrees["outils_appeles"][0]["arguments"]
     assert sorted(p.chemin) == sorted(CHEMIN_TEXTE)
-    assert p.fiche.commande == COMMANDE
+    assert p.fiche == FICHE
     assert p.cout_usd > 0
 
 
 class JugeSimule:
-    async def juger(self, fiche, critere, incoherence_attendue, entrees) -> AvisJuge:
+    async def juger(
+        self, fiche: Fiche, critere: str, incoherence_attendue: bool, entrees: JsonObject
+    ) -> AvisJuge:
         return AVIS_OK
 
 

@@ -30,7 +30,7 @@ uv run ruff check . && uv run ruff format --check .
 
 | Dossier | Contenu |
 |---|---|
-| `modeles/` | données typées : `Reclamation` (commande, messages, analyses existantes), `Message`, `Media`, `CommandeInfo`, analyse, fiche, bilan, état du graphe |
+| `modeles/` | données typées : `Reclamation` (numéro de commande, messages, analyses existantes), `Message`, `Media`, `Commande` (back-office), `Analyse`, `Fiche` (écrite par le modèle), `Dossier` (enregistré, contient la fiche), bilan, état du graphe |
 | `graphe/` | `construction.py` (le plan : nœuds et arêtes), `noeuds/` (un fichier par nœud), `aretes/` (arêtes conditionnelles) |
 | `outils/` | outils de l'agent qui rédige la fiche (`create_agent`) : `lire_commande`, `reanalyser_media` |
 | `consignes/` | consignes données à Gemini |
@@ -52,7 +52,7 @@ POST /passages ─► passage (Python) : tant que la file n'est pas vide, lire u
 graphe d'une réclamation :
    recevoir ─► router ─Send─► lire_texte (sans modèle) | analyser_audio | image | video | document   (parallèle, reducer)
           ─► lire_commande ─► rediger_fiche (agent create_agent : outils lire_commande,
-             reanalyser_media, puis fiche FicheModele)
+             reanalyser_media, puis la Fiche)
           ─► aiguiller (problème → livraison | produit | paiement | humain, sans modèle)
           ─► enregistrer ─► confirmer
 ```
@@ -61,9 +61,9 @@ graphe d'une réclamation :
   livraisons, facture, actions) ; du client, seuls l'identifiant et le nom sont transmis au
   modèle (liste blanche, jamais e-mail, téléphone ni adresse).
 - L'aiguilleur choisit le traitement par une table du code ; chaque traitement mène pour
-  l'instant à `enregistrer`, en attendant son enquête. Le traitement est noté dans la fiche.
+  l'instant à `enregistrer`, en attendant son enquête. Le traitement est noté dans le dossier.
 
-- Rien n'est confirmé à Pub/Sub avant l'enregistrement de la fiche : en cas de panne, les
+- Rien n'est confirmé à Pub/Sub avant l'enregistrement du dossier : en cas de panne, les
   messages reviennent après leur délai d'ack (10 min) et sont repris au passage suivant.
 - Un message déjà analysé n'est jamais réanalysé (dédoublonnage par identifiant).
 - Un passage n'a pas de limite de temps : il traite la file jusqu'à la vider (requête Cloud Run : 60 min au plus).
@@ -92,7 +92,7 @@ déclencheur `bazar-agent`) : lint, tests, image `agent-reclamation:<commit>`, d
 sur Cloud Run. Une étape en échec arrête tout : la production ne change pas. Rien ne se
 déploie depuis le poste.
 
-**Version de l'agent = commit + modèle** : elle est dans chaque fiche (`version`), chaque trace
+**Version de l'agent = commit + modèle** : elle est dans chaque dossier (`version`), chaque trace
 LangSmith (métadonnées `commit`, `modele`) et `GET /sante`.
 
 ```bash

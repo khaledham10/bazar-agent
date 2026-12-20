@@ -47,7 +47,7 @@ class Passage:
             return Bilan(reclamations=resultats)
 
     async def _traiter(self, reclamation: Reclamation) -> ResultatReclamation:
-        with journal.identifiants(commande=reclamation.commande):
+        with journal.identifiants(commande=reclamation.numero_commande):
             async with self._places:
                 return await self._executer(reclamation)
 
@@ -62,19 +62,21 @@ class Passage:
         except Exception as error:  # une réclamation en échec ne doit pas bloquer les autres
             logger.exception("réclamation en échec, messages non confirmés")
             return ResultatReclamation(
-                commande=reclamation.commande, statut=Statut.ECHEC, erreur=str(error)
+                commande=reclamation.numero_commande, statut=Statut.ECHEC, erreur=str(error)
             )
-        statut = Statut.TRAITE if "fiche" in fin else Statut.DOUBLON
+        statut = Statut.TRAITE if "dossier" in fin else Statut.DOUBLON
         cout = fin["cout_usd"]
         journal.info(logger, "réclamation terminée", statut=statut, cout_usd=round(cout, 5))
-        return ResultatReclamation(commande=reclamation.commande, statut=statut, cout_usd=cout)
+        return ResultatReclamation(
+            commande=reclamation.numero_commande, statut=statut, cout_usd=cout
+        )
 
 
 def trace(reclamation: Reclamation, version: Version) -> RunnableConfig:
     """Nom et métadonnées de la trace LangSmith : les identifiants des journaux et la version
     de l'agent, pour comparer deux versions."""
     return {
-        "run_name": f"reclamation {reclamation.commande}",
-        "tags": [reclamation.commande, f"commit:{version.commit}"],
+        "run_name": f"reclamation {reclamation.numero_commande}",
+        "tags": [reclamation.numero_commande, f"commit:{version.commit}"],
         "metadata": {**journal.identifiants_courants(), **version.model_dump()},
     }

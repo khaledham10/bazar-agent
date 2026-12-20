@@ -7,6 +7,7 @@ Entrée : `{"reclamation": …}`, par exemple `eval/exemples/reclamation-autre-c
 """
 
 import httpx
+from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 
 from agent_reclamation.config import Reglages
@@ -16,6 +17,7 @@ from agent_reclamation.evaluation.rejeu import ReclamationsRejeu
 from agent_reclamation.graphe.construction import construire_graphe
 from agent_reclamation.llm import clients
 from agent_reclamation.modeles.version import Version
+from agent_reclamation.ports import Analyseur, Reclamations
 
 _reglages = Reglages.depuis_environnement()
 
@@ -28,15 +30,15 @@ class ContexteStudio(BaseModel):
     _contexte: Contexte = PrivateAttr(default_factory=lambda: contexte_rejeu())
 
     @property
-    def reclamations(self):
+    def reclamations(self) -> Reclamations:
         return self._contexte.reclamations
 
     @property
-    def analyseur(self):
+    def analyseur(self) -> Analyseur:
         return self._contexte.analyseur
 
     @property
-    def modele_chat(self):
+    def modele_chat(self) -> BaseChatModel:
         return self._contexte.modele_chat
 
     @property

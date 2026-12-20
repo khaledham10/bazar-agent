@@ -25,5 +25,5 @@ FICHE = (
     "date prévue, un statut en préparation ou en transit pour un colis pas encore reçu, un détail"
     " qu'une analyse ne décrit pas ; vide si tout concorde. Outils : `lire_commande` si le client"
     " cite une AUTRE commande ; `reanalyser_media` si un média semble contredire ses dires. "
-    "Termine en rendant la fiche (`FicheModele`)."
+    "Termine en rendant la fiche (`Fiche`)."
 )

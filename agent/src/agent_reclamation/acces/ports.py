@@ -1,11 +1,11 @@
-"""Ce dont `ReclamationsGcp` a besoin : abonnement, fiches, back-office (doublés dans les tests)."""
+"""Ce dont `ReclamationsGcp` a besoin (doublé dans les tests)."""
 
 from typing import Protocol
 
 from agent_reclamation.acces.pubsub import Tire
 from agent_reclamation.modeles.analyse import Analyse
-from agent_reclamation.modeles.commande import CommandeInfo
-from agent_reclamation.modeles.fiche import Fiche
+from agent_reclamation.modeles.commande import Commande
+from agent_reclamation.modeles.dossier import Dossier
 
 
 class Abonnement(Protocol):
@@ -16,11 +16,11 @@ class Abonnement(Protocol):
     def confirmer(self, ack_ids: list[str]) -> None: ...
 
 
-class Fiches(Protocol):
-    def analyses(self, commande: str) -> list[Analyse]: ...
+class Dossiers(Protocol):
+    def analyses(self, numero_commande: str) -> list[Analyse]: ...
 
-    def enregistrer(self, fiche: Fiche) -> None: ...
+    def enregistrer(self, dossier: Dossier) -> None: ...
 
 
 class BackOffice(Protocol):
-    def commande(self, numero: str) -> CommandeInfo: ...
+    def commande(self, numero: str) -> Commande | None: ...

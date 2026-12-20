@@ -1,12 +1,12 @@
-"""Doublures en mémoire des ports de `ReclamationsGcp` (abonnement, fiches, back-office)."""
+"""Doublures en mémoire des ports de `ReclamationsGcp` (abonnement, dossiers, back-office)."""
 
 import json
 from typing import Any
 
 from agent_reclamation.acces.pubsub import Tire
 from agent_reclamation.modeles.analyse import Analyse
-from agent_reclamation.modeles.commande import CommandeInfo
-from agent_reclamation.modeles.fiche import Fiche
+from agent_reclamation.modeles.commande import Commande
+from agent_reclamation.modeles.dossier import Dossier
 
 
 def message_pubsub(
@@ -35,48 +35,21 @@ class AbonnementEnMemoire:
         self.confirmes.extend(ack_ids)
 
 
-class FichesEnMemoire:
+class DossiersEnMemoire:
     def __init__(self) -> None:
-        self.fiches: dict[str, Fiche] = {}
+        self.dossiers: dict[str, Dossier] = {}
 
-    def analyses(self, commande: str) -> list[Analyse]:
-        fiche = self.fiches.get(commande)
-        return list(fiche.analyses) if fiche else []
+    def analyses(self, numero_commande: str) -> list[Analyse]:
+        dossier = self.dossiers.get(numero_commande)
+        return list(dossier.analyses) if dossier else []
 
-    def enregistrer(self, fiche: Fiche) -> None:
-        self.fiches[fiche.commande] = fiche
+    def enregistrer(self, dossier: Dossier) -> None:
+        self.dossiers[dossier.numero_commande] = dossier
 
 
 class BackOfficeEnMemoire:
-    def __init__(self, commandes: dict[str, CommandeInfo] | None = None) -> None:
+    def __init__(self, commandes: dict[str, Commande] | None = None) -> None:
         self._commandes = commandes or {}
 
-    def commande(self, numero: str) -> CommandeInfo:
-        return self._commandes.get(numero) or CommandeInfo.introuvable(numero)
-
-
-COMMANDE_MUNOZ = {
-    "number": "BA-2026-000003",
-    "status": "delivered",
-    "placed_at": "2026-06-04T07:37:17",
-    "customer": {
-        "id": 625,
-        "first_name": "Alex",
-        "last_name": "Munoz",
-        "email": "x@y.fr",
-        "phone": "0600000000",
-        "address": "1 rue des Lilas",
-        "postal_code": "75001",
-        "city": "Paris",
-    },
-    "lines": [{"product_name": "Babouches", "quantity": 2}],
-    "payments": [{"method": "card", "status": "succeeded", "amount": 387.98}],
-    "shipments": [
-        {
-            "status": "delivered",
-            "carrier": "GLS",
-            "expected_at": "2026-06-10",
-            "delivered_at": "2026-06-10",
-        }
-    ],
-}
+    def commande(self, numero: str) -> Commande | None:
+        return self._commandes.get(numero)

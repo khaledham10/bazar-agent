@@ -28,7 +28,7 @@ class Message(BaseModel):
 class Reclamation(BaseModel):
     """Les messages en attente d'une commande, triés par envoi, et les analyses déjà faites."""
 
-    commande: str
+    numero_commande: str
     messages: list[Message]
     analyses_existantes: list[Analyse] = Field(default_factory=list)
 

@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import NoReturn
 
 import pytest
 from google.genai import errors
@@ -19,14 +20,14 @@ class ClientQuiRefuse:
     def __init__(self, code: int) -> None:
         self.appels = 0
 
-        async def generate_content(**_):
+        async def generate_content(**_: object) -> NoReturn:
             self.appels += 1
             raise erreur(code)
 
         self.aio = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
 
 
-async def test_un_quota_depasse_est_reessaye_puis_remonte(monkeypatch) -> None:
+async def test_un_quota_depasse_est_reessaye_puis_remonte(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(analyseur, "ATTENTES_QUOTA_S", (0, 0))
     client = ClientQuiRefuse(429)
 
