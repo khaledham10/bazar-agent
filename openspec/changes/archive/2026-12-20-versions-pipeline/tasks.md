@@ -3,7 +3,7 @@
 ## 1. Version
 
 - [x] 1.1 `Reglages.commit` (`AGENT_COMMIT`, défaut `local`) ; fiche `version: {commit, modele}` ; métadonnées de trace ; `/sante` — tests
-- [ ] 1.2 `Dockerfile` : `ARG`/`ENV AGENT_COMMIT` — image construite, `/sante` donne le commit
+- [x] 1.2 `Dockerfile` : `ARG`/`ENV AGENT_COMMIT` — image construite, `/sante` donne le commit
 
 ## 2. Pipeline
 
