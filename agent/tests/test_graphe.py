@@ -2,8 +2,8 @@ import pytest
 
 from agent_reclamation.graphe.aretes.router_analyses import router_analyses
 from agent_reclamation.graphe.construction import construire_graphe
-from agent_reclamation.graphe.noeuds.rediger_fiche import pour_lecture, preparer_lecture
-from agent_reclamation.modeles.analyse import Analyse
+from agent_reclamation.graphe.noeuds.rediger_fiche import preparer_lecture
+from agent_reclamation.modeles.analyse import Analyse, pour_lecture
 from agent_reclamation.modeles.bilan import Bilan, Statut
 from agent_reclamation.modeles.commande import COMMANDE_INTROUVABLE
 from agent_reclamation.modeles.etat import Entree

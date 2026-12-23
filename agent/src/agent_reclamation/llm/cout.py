@@ -6,6 +6,8 @@ Tarifs Vertex AI publiés (USD par million de jetons, contexte ≤ 200 k), relev
 
 from dataclasses import dataclass
 
+from langchain_core.messages import AIMessage
+
 
 @dataclass(frozen=True)
 class Tarif:
@@ -34,3 +36,8 @@ def cout_usd(modele: str, entree: int, entree_audio: int, sortie: int) -> float:
 
 def en_euros(usd: float) -> float:
     return usd * EUR_PAR_USD
+
+
+def cout_message(message: AIMessage, nom_modele: str) -> float:
+    usage = message.usage_metadata or {}
+    return cout_usd(nom_modele, usage.get("input_tokens", 0), 0, usage.get("output_tokens", 0))

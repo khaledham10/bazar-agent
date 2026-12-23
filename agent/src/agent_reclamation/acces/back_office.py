@@ -9,7 +9,7 @@ from decimal import Decimal
 import httpx
 
 from agent_reclamation.modeles.commande import Action, Commande
-from agent_reclamation.ports import ActionRefusee
+from agent_reclamation.traitements.paiement.ports import ActionRefusee
 from agent_reclamation.typage import JsonObject
 
 

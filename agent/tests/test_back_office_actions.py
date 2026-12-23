@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from agent_reclamation.acces.back_office import BackOfficeHttp
-from agent_reclamation.ports import ActionRefusee
+from agent_reclamation.traitements.paiement.ports import ActionRefusee
 
 NUMERO = "BA-2026-000002"
 ACTION = {"type": "refund", "reason": "Trop-perçu", "amount": 23.0,

@@ -12,14 +12,14 @@ limites fixées par le code, puis répondre au client.
 | RG-P3 | Le modèle ne choisit ni la commande, ni le montant, ni la date des règles. | Montant dicté par le client |
 | RG-P4 | L'agent annule seul une commande non expédiée ; une commande expédiée ne s'annule pas. | Commande non expédiée, Commande expédiée |
 | RG-P5 | Un nouveau message du client abandonne la demande en attente : elle n'est plus validable, et l'agent repart du dossier complet. | Le client change d'avis |
-| RG-P6 | La réponse suit la politique en vigueur à la date de la commande, dans la langue du client. | Question de paiement |
+| RG-P6 | La réponse suit la politique en vigueur à la date de la commande, en français. | Question de paiement |
 | RG-P7 | Si une information manque, la réponse la demande et le dossier attend le client. | Relevé à demander |
-| RG-P8 | Avant l'envoi, le montant annoncé et les passages utilisés sont vérifiés, puis les promesses interdites, la langue et le ton. | Promesse interdite |
+| RG-P8 | Avant l'envoi, le montant annoncé et les passages utilisés sont vérifiés, puis les promesses interdites et le ton. | Promesse interdite |
 | RG-P9 | Une réponse refusée est réécrite une fois ; un second refus la transmet à un conseiller. | Promesse interdite, Second refus |
 | RG-P10 | Un cas douteux ou hors politique est transmis à un conseiller. | Geste commercial |
 | RG-P11 | Une demande en attente indique la commande, l'action, le montant et le motif. | Demandes à valider |
 | RG-P12 | Si l'écart a changé depuis la demande, rien n'est remboursé et l'agent repart du dossier à jour. | Écart changé pendant l'attente |
-| RG-P13 | Dès qu'une demande attend un conseiller, le client reçoit un message fixe, dans sa langue, jamais rédigé par le modèle. | Demandes à valider |
+| RG-P13 | Dès qu'une demande attend un conseiller, le client reçoit un message fixe, en français, jamais rédigé par le modèle. | Demandes à valider |
 
 ## ADDED Requirements
 

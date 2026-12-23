@@ -4,7 +4,6 @@ appelle au besoin ses outils (`lire_commande`, `reanalyser_media`), puis rend la
 
 import json
 import logging
-from datetime import UTC, datetime
 
 from langchain.agents import create_agent
 from langchain.agents.structured_output import ToolStrategy
@@ -15,8 +14,8 @@ from agent_reclamation import journal
 from agent_reclamation.consignes.contexte import CONTEXTE
 from agent_reclamation.consignes.fiche import FICHE
 from agent_reclamation.contexte import Contexte
-from agent_reclamation.llm.cout import cout_usd
-from agent_reclamation.modeles.analyse import Analyse
+from agent_reclamation.llm.cout import cout_message
+from agent_reclamation.modeles.analyse import pour_lecture
 from agent_reclamation.modeles.commande import COMMANDE_INTROUVABLE
 from agent_reclamation.modeles.etat import Etat, EtatRedaction
 from agent_reclamation.modeles.fiche import Fiche
@@ -72,28 +71,3 @@ def preparer_lecture(etat: Etat) -> JsonObject:
         "back_office": commande.model_dump(mode="json") if commande else COMMANDE_INTROUVABLE,
         "messages": [pour_lecture(a, textes.get(a.message_id)) for a in analyses],
     }
-
-
-def pour_lecture(analyse: Analyse, texte: str | None = None) -> JsonObject:
-    """Une analyse sans ce qui ne sert pas au modèle (coût, lien du média), date lisible, et la
-    légende écrite par le client tel quelle (instructions glissées, détails)."""
-    envoye = datetime.fromtimestamp(analyse.envoye_a / 1000, UTC).isoformat(timespec="minutes")
-    champs = analyse.model_dump(
-        mode="json",
-        include={
-            "message_id",
-            "type",
-            "lisible",
-            "langue",
-            "emotion",
-            "compris",
-            "transcription",
-            "description",
-        },
-    )
-    return {"envoye_le": envoye, **champs, **({"texte_du_client": texte} if texte else {})}
-
-
-def cout_message(message: AIMessage, nom_modele: str) -> float:
-    usage = message.usage_metadata or {}
-    return cout_usd(nom_modele, usage.get("input_tokens", 0), 0, usage.get("output_tokens", 0))

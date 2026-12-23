@@ -1,73 +1,12 @@
-from datetime import date, datetime
 from decimal import Decimal
 
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
-from agent_reclamation.modeles.commande import Action, Commande
-from agent_reclamation.modeles.politique import PassagePolitique
-from agent_reclamation.ports import ActionRefusee
-from agent_reclamation.traitements.paiement.demandes import Demande, TypeDemande
+from agent_reclamation.traitements.paiement.modeles import Demande, TypeDemande
 from agent_reclamation.traitements.paiement.outils import creer_outils
 
-from doubles_commande import reponse_api
-
-NUMERO = "BA-2026-000002"
-DATE_COMMANDE = date(2026, 6, 4)
-PASSAGE = PassagePolitique(
-    identifiant="PAI-6@cgv-paiement-v1",
-    contexte="CGV > Paiement",
-    texte="Un trop-perçu est remboursé sous 5 jours.",
-    chemin="cgv/paiement.md",
-    page=None,
-    visibilite="publique",
-    priorite=1,
-    valide_du=date(2026, 1, 1),
-    valide_au=None,
-    score=0.9,
-)
-
-
-class BackOfficeSimule:
-    def __init__(self, commande: Commande, refus: str | None = None) -> None:
-        self._commande = commande
-        self._refus = refus
-        self.remboursements: list[Decimal] = []
-        self.annulations: list[str] = []
-
-    def commande(self, numero: str) -> Commande | None:
-        return self._commande
-
-    def rembourser(self, numero: str, montant: Decimal, motif: str) -> Action:
-        if self._refus:
-            raise ActionRefusee(self._refus)
-        self.remboursements.append(montant)
-        deja = self._commande.refunded_total + montant
-        self._commande = self._commande.model_copy(update={"refunded_total": deja})
-        return Action(type="refund", reason=motif, amount=montant, created_at=datetime(2026, 6, 9))
-
-    def annuler(self, numero: str, motif: str) -> Action:
-        if self._refus:
-            raise ActionRefusee(self._refus)
-        self.annulations.append(numero)
-        return Action(
-            type="cancellation", reason=motif, amount=None, created_at=datetime(2026, 6, 9)
-        )
-
-
-class PolitiqueSimulee:
-    def __init__(self) -> None:
-        self.recherches: list[tuple[str, date, int]] = []
-
-    def chercher(self, question: str, date_commande: date, k: int) -> list[PassagePolitique]:
-        self.recherches.append((question, date_commande, k))
-        return [PASSAGE]
-
-
-def commande(
-    paye: float, facture: float, statut: str = "delivered", rembourse: float = 0
-) -> Commande:
-    return Commande.model_validate(reponse_api(paye, facture, rembourse) | {"status": statut})
+from doubles_paiement import DATE_COMMANDE, NUMERO, BackOfficeSimule, PolitiqueSimulee, commande
 
 
 def outils(
@@ -193,12 +132,12 @@ def test_transmettre_note_la_raison_pour_le_conseiller() -> None:
     ]
 
 
-def test_la_politique_est_cherchee_a_la_date_de_la_commande() -> None:
+async def test_la_politique_est_cherchee_a_la_date_de_la_commande() -> None:
     politique = PolitiqueSimulee()
 
-    passages = outils(BackOfficeSimule(commande(1, 1)), [], politique)["chercher_politique"].invoke(
-        {"question": "délai de remboursement d'un trop-perçu"}
-    )
+    chercher = outils(BackOfficeSimule(commande(1, 1)), [], politique)["chercher_politique"]
+
+    passages = await chercher.ainvoke({"question": "délai de remboursement d'un trop-perçu"})
 
     assert politique.recherches == [("délai de remboursement d'un trop-perçu", DATE_COMMANDE, 5)]
     assert passages[0]["identifiant"] == "PAI-6@cgv-paiement-v1"

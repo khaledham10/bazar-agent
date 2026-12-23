@@ -4,14 +4,9 @@ from decimal import Decimal
 import pytest
 
 from agent_reclamation.modeles.commande import Action, Commande
-from agent_reclamation.ports import ActionRefusee
-from agent_reclamation.traitements.paiement.remboursement import (
-    AucunEcart,
-    AValider,
-    Rembourse,
-    decider_remboursement,
-    rembourser_ecart,
-)
+from agent_reclamation.traitements.paiement.actions import rembourser_ecart
+from agent_reclamation.traitements.paiement.modeles import AucunEcart, AValider, Rembourse
+from agent_reclamation.traitements.paiement.ports import ActionRefusee
 
 from doubles_commande import reponse_api
 
@@ -38,20 +33,6 @@ class BackOfficeSimule:
 
 def back_office(paye: float, facture: float) -> BackOfficeSimule:
     return BackOfficeSimule(Commande.model_validate(reponse_api(paye, facture, 0)))
-
-
-@pytest.mark.parametrize(
-    ("ecart", "decision"),
-    [
-        pytest.param("23.00", Rembourse(Decimal("23.00")), id="sous-le-plafond"),
-        pytest.param("50.00", Rembourse(Decimal("50.00")), id="pile-le-plafond"),
-        pytest.param("50.01", AValider(Decimal("50.01")), id="au-dessus"),
-        pytest.param("0", AucunEcart(Decimal("0")), id="rien-paye-en-trop"),
-        pytest.param("-80", AucunEcart(Decimal("-80")), id="deja-trop-rembourse"),
-    ],
-)
-def test_le_plafond_decide_qui_rembourse(ecart: str, decision: object) -> None:
-    assert decider_remboursement(Decimal(ecart)) == decision
 
 
 def test_un_trop_percu_sous_le_plafond_est_rembourse_d_apres_la_commande_relue() -> None:

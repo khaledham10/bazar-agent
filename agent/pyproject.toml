@@ -17,6 +17,8 @@ dependencies = [
     "langsmith>=0.16",
     "langchain>=1.0",
     "langchain-google-genai>=4.0",
+    "mcp>=2.3",
+    "google-auth>=2.40",
 ]
 
 [project.scripts]
