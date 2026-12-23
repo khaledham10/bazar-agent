@@ -9,14 +9,13 @@ from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.valeurs import Langue, TypeMessage
 from agent_reclamation.traitements.paiement.agent import (
     CasPaiement,
-    MoyensPaiement,
     preparer_lecture,
     traiter_paiement,
 )
 from agent_reclamation.traitements.paiement.modeles import Demande, TypeDemande
 
-from doubles_agent import FICHE, appel_outil, modele
-from doubles_paiement import BackOfficeSimule, PolitiqueSimulee, commande
+from doubles_agent import FICHE, appel_outil
+from doubles_paiement import BackOfficeSimule, commande, moyens
 
 REPONSE = {
     "texte": "Bonjour, nous vous avons remboursé 23,00 €.",
@@ -43,16 +42,6 @@ def cas(paye: float, facture: float) -> CasPaiement:
         commande=commande(paye, facture),
         fiche=FICHE,
         analyses=[analyse("m1", 1_000, "J'ai payé trop.")],
-    )
-
-
-def moyens(bo: BackOfficeSimule, *reponses: AIMessage, max_tours: int = 5) -> MoyensPaiement:
-    return MoyensPaiement(
-        modele=modele(*reponses),
-        nom_modele="gemini-2.5-flash",
-        back_office=bo,
-        politique=PolitiqueSimulee(),
-        max_tours=max_tours,
     )
 
 

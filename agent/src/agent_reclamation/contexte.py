@@ -7,6 +7,7 @@ from langchain_core.language_models import BaseChatModel
 
 from agent_reclamation.modeles.version import Version
 from agent_reclamation.ports import Analyseur, Reclamations
+from agent_reclamation.traitements.paiement.graphe import ServicePaiement
 
 
 @dataclass(frozen=True)
@@ -16,3 +17,5 @@ class Contexte:
     modele_chat: BaseChatModel
     version: Version
     max_tours: int = 3
+    paiement: ServicePaiement | None = None
+    """Vide dans l'éval et dans Studio : l'agent paiement agit sur le vrai back-office."""

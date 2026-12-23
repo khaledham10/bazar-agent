@@ -3,10 +3,14 @@
 from datetime import date, datetime
 from decimal import Decimal
 
+from langchain_core.messages import AIMessage
+
 from agent_reclamation.modeles.commande import Action, Commande
 from agent_reclamation.modeles.politique import PassagePolitique
+from agent_reclamation.traitements.paiement.agent import MoyensPaiement
 from agent_reclamation.traitements.paiement.ports import ActionRefusee
 
+from doubles_agent import modele
 from doubles_commande import reponse_api
 
 NUMERO = "BA-2026-000002"
@@ -65,3 +69,14 @@ def commande(
     paye: float, facture: float, statut: str = "delivered", rembourse: float = 0
 ) -> Commande:
     return Commande.model_validate(reponse_api(paye, facture, rembourse) | {"status": statut})
+
+
+def moyens(bo: BackOfficeSimule, *reponses: AIMessage, max_tours: int = 5) -> MoyensPaiement:
+    """Le faux modèle rejoue `reponses` dans l'ordre."""
+    return MoyensPaiement(
+        modele=modele(*reponses),
+        nom_modele="gemini-2.5-flash",
+        back_office=bo,
+        politique=PolitiqueSimulee(),
+        max_tours=max_tours,
+    )

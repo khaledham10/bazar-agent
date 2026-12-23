@@ -16,6 +16,7 @@ from agent_reclamation.modeles.reclamation import Media, Message, Reclamation
 from agent_reclamation.modeles.valeurs import Langue, TypeMessage
 from agent_reclamation.modeles.version import Version
 from agent_reclamation.ports import AnalyseCoutee, Analyseur, Reclamations
+from agent_reclamation.traitements.paiement.graphe import ServicePaiement
 from agent_reclamation.typage import JsonObject
 
 from doubles_commande import commande
@@ -153,6 +154,7 @@ def contexte(
     reclamations: Reclamations,
     analyseur: Analyseur | None = None,
     chat: BaseChatModel | None = None,
+    paiement: ServicePaiement | None = None,
     **reglages: int,
 ) -> Contexte:
     return Contexte(
@@ -160,5 +162,6 @@ def contexte(
         analyseur=analyseur or AnalyseurSimule(),
         modele_chat=chat or modele(appel_fiche()),
         version=VERSION,
+        paiement=paiement,
         **reglages,
     )

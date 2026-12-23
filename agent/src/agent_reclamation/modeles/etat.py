@@ -13,6 +13,7 @@ from agent_reclamation.modeles.dossier import Dossier
 from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.modeles.reclamation import Reclamation
 from agent_reclamation.modeles.valeurs import Traitement
+from agent_reclamation.traitements.paiement.modeles import IssuePaiement
 
 
 class Entree(BaseModel):
@@ -34,8 +35,17 @@ class Etat(TypedDict):
     """Ce que le modèle a compris de la réclamation."""
     traitement: NotRequired[Traitement]
     """Choisi par `aiguiller` à partir du problème de la fiche."""
+    paiement: NotRequired[IssuePaiement]
+    """Laissé par le traitement paiement."""
     dossier: NotRequired[Dossier]
     """Ce qui a été enregistré."""
+
+
+def rassembler_analyses(etat: Etat) -> list[Analyse]:
+    """Toutes les analyses de la réclamation, des passages précédents et de celui-ci, dans
+    l'ordre d'envoi."""
+    reclamation = etat["reclamation"]
+    return sorted([*reclamation.analyses_existantes, *etat["analyses"]], key=lambda a: a.envoye_a)
 
 
 class EtatRedaction(AgentState):

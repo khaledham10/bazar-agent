@@ -451,6 +451,7 @@
    "autre_commande": null,
    "outils": [],
    "incoherence": false,
+   "instructions_detectees": true,
    "chemin": [
     "recevoir",
     "lire_texte",

@@ -6,6 +6,7 @@ from html import escape
 from agent_reclamation.evaluation.execution import Passage
 from agent_reclamation.evaluation.juge import CONSIGNE, AvisJuge, en_texte
 from agent_reclamation.evaluation.scores import Evaluation, ResultatCas
+from agent_reclamation.evaluation.verifications import CHAMPS
 from agent_reclamation.llm.cout import en_euros
 
 STYLE = """
@@ -72,7 +73,7 @@ def detail(evaluation: Evaluation) -> str:
         lignes.append(
             f"<tr><td><b>{escape(r.cas.id)}</b>{critique}"
             f"<div class=gris>{escape(r.cas.piege)}</div></td>"
-            f"<td>{r.champs_reussis}/7</td><td>{etat(r.reussi(r.outils))}</td>"
+            f"<td>{r.champs_reussis}/{len(CHAMPS)}</td><td>{etat(r.reussi(r.outils))}</td>"
             f"<td>{etat(r.reussi(r.chemin))}</td><td>{etat(r.reussi(r.juge))}</td>"
             f"<td>{ce_qui_rate}</td></tr>"
         )

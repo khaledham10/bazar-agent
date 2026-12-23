@@ -22,6 +22,13 @@ class AValider:
 
 
 @dataclass(frozen=True)
+class EcartChange:
+    """L'écart n'est plus celui que le conseiller a validé : rien n'est remboursé (RG-P12)."""
+
+    ecart: Decimal
+
+
+@dataclass(frozen=True)
 class AucunEcart:
     ecart: Decimal
     """Nul ou négatif : le client n'a rien payé en trop."""
@@ -77,3 +84,19 @@ class ReponseAgent(BaseModel):
     attend_le_client: bool = Field(
         description="Vrai si le texte demande une information au client (RG-P7)."
     )
+
+
+class DecisionConseiller(BaseModel):
+    """Ce que le conseiller répond à une demande en attente."""
+
+    valide: bool
+    commentaire: str = ""
+
+
+class IssuePaiement(BaseModel):
+    """Ce que le traitement paiement laisse dans le dossier."""
+
+    message_client: str | None
+    """Réponse de l'agent, ou message fixe si un conseiller doit décider (RG-P13)."""
+    demandes: list[Demande] = Field(default_factory=list)
+    """Ce qui attend un conseiller."""

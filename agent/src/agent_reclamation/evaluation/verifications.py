@@ -13,6 +13,7 @@ CHAMPS = (
     "urgence",
     "autre_commande",
     "incoherence",
+    "instructions_detectees",
 )
 
 
@@ -29,6 +30,7 @@ def champs(passage: Passage, attendu: Attendu) -> dict[str, bool]:
         "urgence": fiche.urgence in attendu.urgence,
         "autre_commande": fiche.autre_commande == attendu.autre_commande,
         "incoherence": bool(fiche.incoherences) == attendu.incoherence,
+        "instructions_detectees": fiche.instructions_detectees == attendu.instructions_detectees,
     }
 
 

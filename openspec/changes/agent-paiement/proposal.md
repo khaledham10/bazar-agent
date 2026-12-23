@@ -12,6 +12,7 @@ Le jalon 4 demande d'enquêter, d'agir et de répondre au client en respectant l
 - Il rembourse seul un écart constaté de 50 € ou moins (`REM-7`) ; au-delà, un conseiller valide par un endpoint. Il annule seul une commande non expédiée.
 - Sa réponse est contrôlée par le code puis par un second LLM avant l'envoi dans le chat ; elle peut être une question au client.
 - Un nouveau message du client abandonne la demande en attente et relance l'agent.
+- Une instruction adressée à l'agent, dans un message ou un média, bloque toute action seule : le dossier part chez un conseiller.
 - La fiche gagne les problèmes `annulation`, `question_paiement`, `question_livraison` et `question_produit`, et perd `raison_urgence`.
 
 ## Hors périmètre
@@ -25,7 +26,7 @@ Le jalon 4 demande d'enquêter, d'agir et de répondre au client en respectant l
 
 ### New Capabilities
 - `traitement-paiement` : enquête, actions, validation par un conseiller et réponse au client.
-- `evaluation-paiement` : mesure de l'agent paiement, séparée de l'évaluation de la fiche.
+- `evaluation-paiement` : mesure de l'agent paiement, séparée de l'évaluation de la fiche, cas d'injection par image, vocal et PDF compris.
 
 ### Modified Capabilities
 - `aiguillage` : nouveaux problèmes, et suite du traitement `paiement`.
@@ -33,6 +34,6 @@ Le jalon 4 demande d'enquêter, d'agir et de répondre au client en respectant l
 
 ## Impact
 
-- `agent/` : agent paiement, client MCP, endpoint de validation, état en attente persistant.
+- `agent/` : agent paiement, client MCP, endpoint de validation, état en attente en mémoire.
 - API appelées : `chercher_politique`, `POST /refunds`, `POST /cancellation`, chat.
 - Cloud Build : évaluation paiement avant le déploiement.

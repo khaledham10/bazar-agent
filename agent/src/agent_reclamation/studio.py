@@ -49,6 +49,11 @@ class ContexteStudio(BaseModel):
     def max_tours(self) -> int:
         return self._contexte.max_tours
 
+    @property
+    def paiement(self) -> None:
+        """Pas d'agent paiement dans Studio : il agirait sur le vrai back-office."""
+        return None
+
 
 def contexte_rejeu() -> Contexte:
     return Contexte(

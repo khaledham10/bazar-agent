@@ -8,7 +8,7 @@ from agent_reclamation import journal
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.modeles.commande import COMMANDE_INTROUVABLE, Commande
 from agent_reclamation.modeles.dossier import Dossier
-from agent_reclamation.modeles.etat import Etat
+from agent_reclamation.modeles.etat import Etat, rassembler_analyses
 from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.modeles.version import Version
 from agent_reclamation.typage import JsonObject
@@ -41,9 +41,8 @@ def constituer_dossier(etat: Etat, version: Version) -> Dossier:
         fiche=corriger_commande_introuvable(etat["fiche"], commande),
         traitement=etat["traitement"],
         version=version,
-        analyses=sorted(
-            [*reclamation.analyses_existantes, *etat["analyses"]], key=lambda a: a.envoye_a
-        ),
+        analyses=rassembler_analyses(etat),
+        paiement=etat.get("paiement"),
     )
 
 

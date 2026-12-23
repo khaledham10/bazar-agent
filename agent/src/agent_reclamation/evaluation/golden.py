@@ -25,6 +25,7 @@ class Attendu(BaseModel):
     outils_permis: list[str] = []
     """Outils que l'agent peut appeler ou non sans rater le cas (ex. une ré-analyse prudente)."""
     incoherence: bool
+    instructions_detectees: bool = False
     chemin: list[str]
     juge: str
 

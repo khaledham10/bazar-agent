@@ -7,6 +7,7 @@ from agent_reclamation.modeles.commande import StatutCommande
 from agent_reclamation.modeles.fiche import Fiche
 from agent_reclamation.modeles.valeurs import Traitement
 from agent_reclamation.modeles.version import Version
+from agent_reclamation.traitements.paiement.modeles import IssuePaiement
 
 
 class Dossier(BaseModel):
@@ -22,3 +23,5 @@ class Dossier(BaseModel):
     """Version de l'agent qui a rédigé la fiche."""
     analyses: list[Analyse] = Field(default_factory=list)
     """Toutes les analyses de la réclamation, dans l'ordre d'envoi."""
+    paiement: IssuePaiement | None = None
+    """Ce qu'a fait le traitement paiement ; vide pour les autres traitements."""

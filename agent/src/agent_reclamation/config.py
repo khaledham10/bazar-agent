@@ -13,6 +13,7 @@ class Reglages:
     modele: str = "gemini-2.5-flash"
     abonnement: str = "sub_chat"
     back_office_url: str = "https://bazar-ecom-418465047217.europe-west1.run.app"
+    connaissances_url: str = "https://connaissances-serveur-delyybhijq-ew.a.run.app/mcp"
     max_tours: int = 3
     commit: str = "local"
     """Inscrit dans l'image par le pipeline (`AGENT_COMMIT`)."""
@@ -34,5 +35,6 @@ class Reglages:
             modele=os.environ.get("AGENT_MODELE", cls.modele),
             abonnement=os.environ.get("AGENT_ABONNEMENT", cls.abonnement),
             back_office_url=os.environ.get("AGENT_BACK_OFFICE_URL", cls.back_office_url),
+            connaissances_url=os.environ.get("AGENT_CONNAISSANCES_URL", cls.connaissances_url),
             commit=os.environ.get("AGENT_COMMIT", cls.commit),
         )
