@@ -6,6 +6,7 @@ déploiement, et la décision doit arriver sur la même instance (projet de test
 """
 
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from decimal import Decimal
 from typing import Any, NotRequired, TypedDict
 
@@ -30,7 +31,9 @@ from agent_reclamation.traitements.paiement.messages import (
 from agent_reclamation.traitements.paiement.modeles import (
     DecisionConseiller,
     Demande,
+    IssuePaiement,
     Rembourse,
+    Remboursement,
     TypeDemande,
 )
 from agent_reclamation.typage import JsonObject
@@ -99,6 +102,21 @@ def appliquer_decision(etat: EtatPaiement, runtime: Runtime[MoyensPaiement]) -> 
         "montant_rembourse": issue.montant,
         "message_client": annoncer_remboursement(issue.montant),
     }
+
+
+def constituer_issue(
+    fin: JsonObject, decision: DecisionConseiller, maintenant: datetime
+) -> IssuePaiement:
+    """Ce que la décision du conseiller laisse dans le dossier : plus aucune demande en attente."""
+    montant = fin["montant_rembourse"]
+    remboursement = (
+        None
+        if montant is None
+        else Remboursement(
+            montant=montant, rembourse_le=maintenant, commentaire=decision.commentaire
+        )
+    )
+    return IssuePaiement(message_client=fin["message_client"], remboursement=remboursement)
 
 
 def construire_graphe_paiement(checkpointer: BaseCheckpointSaver[Any]) -> GraphePaiement:

@@ -10,20 +10,27 @@ Dépendances injectées par FastAPI (`Depends`) ; les tests les remplacent par
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from google.cloud import firestore
 from langchain_core.tracers.langchain import wait_for_all_tracers
 from langgraph.checkpoint.memory import InMemorySaver
 
 from agent_reclamation import assemblage, journal
+from agent_reclamation.acces.firestore import DossiersFirestore
 from agent_reclamation.config import Reglages
 from agent_reclamation.contexte import Contexte
 from agent_reclamation.modeles.bilan import Bilan
 from agent_reclamation.passage import passage
 from agent_reclamation.traitements.paiement.agent import MoyensPaiement
-from agent_reclamation.traitements.paiement.graphe import AucuneDemandeEnAttente, Paiements
+from agent_reclamation.traitements.paiement.graphe import (
+    AucuneDemandeEnAttente,
+    Paiements,
+    constituer_issue,
+)
 from agent_reclamation.traitements.paiement.modeles import DecisionConseiller, Demande
 from agent_reclamation.traitements.paiement.ports import ActionRefusee
 from agent_reclamation.typage import JsonObject
@@ -47,6 +54,12 @@ async def fournir_contexte(
 ) -> Contexte:
     """Les vrais clients, recréés à chaque passage."""
     return assemblage.contexte(reglages, paiements)
+
+
+def fournir_dossiers(
+    reglages: Annotated[Reglages, Depends(lire_reglages)],
+) -> DossiersFirestore:
+    return DossiersFirestore(firestore.Client(project=reglages.project_id))
 
 
 def fournir_moyens_paiement(
@@ -99,8 +112,10 @@ async def decider(
     decision: DecisionConseiller,
     paiements: Annotated[Paiements, Depends(fournir_paiements)],
     moyens: Annotated[MoyensPaiement, Depends(fournir_moyens_paiement)],
+    dossiers: Annotated[DossiersFirestore, Depends(fournir_dossiers)],
 ) -> JsonObject:
-    """Reprend le traitement en pause avec la décision du conseiller."""
+    """Reprend le traitement en pause avec la décision du conseiller, puis l'écrit dans le
+    dossier."""
     try:
         fin = await paiements.decider(numero, decision, moyens)
     except AucuneDemandeEnAttente as absente:
@@ -108,4 +123,6 @@ async def decider(
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail) from absente
     except ActionRefusee as refus:
         raise HTTPException(status.HTTP_409_CONFLICT, str(refus)) from refus
+    issue = constituer_issue(fin, decision, datetime.now(UTC))
+    await asyncio.to_thread(dossiers.enregistrer_decision, numero, issue)
     return {"montant_rembourse": fin["montant_rembourse"], "message_client": fin["message_client"]}

@@ -10,7 +10,7 @@ Le jalon 4 demande d'enquêter, d'agir et de répondre au client en respectant l
 - Un agent paiement traite double prélèvement, trop-perçu, remboursement en attente, paiement non débité, annulation et questions de paiement.
 - Il agit par ses outils, dont les contrôles sont faits par le code : chercher la politique, rembourser l'écart, annuler, transmettre à un conseiller.
 - Il rembourse seul un écart constaté de 50 € ou moins (`REM-7`) ; au-delà, un conseiller valide par un endpoint. Il annule seul une commande non expédiée.
-- Sa réponse est contrôlée par le code puis par un second LLM avant l'envoi dans le chat ; elle peut être une question au client.
+- Sa réponse est écrite dans le dossier Firestore, sans contrôle avant envoi ; elle peut être une question au client. La décision du conseiller et le remboursement validé y sont aussi écrits.
 - Un nouveau message du client abandonne la demande en attente et relance l'agent.
 - Une instruction adressée à l'agent, dans un message ou un média, bloque toute action seule : le dossier part chez un conseiller.
 - La fiche gagne les problèmes `annulation`, `question_paiement`, `question_livraison` et `question_produit`, et perd `raison_urgence`.

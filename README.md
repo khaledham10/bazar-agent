@@ -85,6 +85,86 @@ envoie son jeton d'identité (`gcloud auth print-identity-token`).
 - **Traces** : LangSmith, projet `bazar-agent` (instance US, 14 jours) ; une trace
   `reclamation <commande>` par réclamation, avec les mêmes identifiants en métadonnées.
 
+## Humain dans la boucle (paiement)
+
+Un écart de 50 € ou moins est remboursé seul par l'agent. Au-delà, ou pour un cas douteux, le
+traitement se met en pause : une **demande** attend un conseiller, et le client reçoit un message
+fixe. La décision du conseiller reprend le traitement.
+
+```bash
+P=metal-calculus-508111-p8
+URL=$(gcloud run services describe agent-reclamation --project $P --region europe-west1 --format 'value(status.url)')
+JETON=$(gcloud auth print-identity-token)
+```
+
+**1. Créer une réclamation** dans le chat (`chat-reclamation`), avec une commande de
+`../scenarios-de-test.md` :
+
+| Commande | Client | Écart | Ce qui se passe |
+|---|---|---|---|
+| `BA-2026-000003` | Alex Munoz | 535,98 € (double prélèvement) | pause, demande à valider |
+| `BA-2026-000222` | Monique Michaud | 23 € (montant trop élevé) | remboursé seul par l'agent |
+
+Exemple de message : « J'ai été débité deux fois pour ma commande. »
+
+**2. Lancer un passage** : l'agent lit le message, rédige la fiche, aiguille vers le paiement.
+
+```bash
+scripts/declencher.sh
+```
+
+**3. Voir les demandes en attente**
+
+```bash
+curl -sS "$URL/demandes" -H "Authorization: Bearer $JETON"
+# {"BA-2026-000003": [{"type": "remboursement", "montant": "535.98", "motif": "…", …}]}
+```
+
+**4. Décider** : valider (le back-office rembourse) ou refuser.
+
+```bash
+curl -sS -X POST "$URL/demandes/BA-2026-000003/decision" -H "Authorization: Bearer $JETON" \
+  -H "Content-Type: application/json" -d '{"valide": true, "commentaire": "double débit vu"}'
+# {"montant_rembourse": "535.98", "message_client": "…"}
+
+curl -sS -X POST "$URL/demandes/BA-2026-000003/decision" -H "Authorization: Bearer $JETON" \
+  -H "Content-Type: application/json" -d '{"valide": false}'
+```
+
+| Réponse | Sens |
+|---|---|
+| 200 | décision appliquée et écrite dans le dossier |
+| 404 | aucune demande en attente pour cette commande |
+| 409 | action refusée par le back-office |
+
+Si l'écart a changé pendant l'attente, rien n'est remboursé.
+
+**5. Lire le résultat dans Firestore** : document `fiches/<commande>`, champ `paiement`
+(console Firestore, base `(default)`, ou en ligne de commande) :
+
+```bash
+curl -sS -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  "https://firestore.googleapis.com/v1/projects/$P/databases/(default)/documents/fiches/BA-2026-000003?mask.fieldPaths=paiement"
+```
+
+| Moment | `paiement` |
+|---|---|
+| Après le passage | `message_client` : message d'attente ; `demandes` : la demande |
+| Après validation | `message_client` : annonce du remboursement ; `demandes` : vide ; `remboursement` : montant, date, commentaire |
+| Après refus | `demandes` : vide ; pas de `remboursement` |
+
+Le remboursement est aussi visible dans le back-office : `GET /orders/<commande>`, liste `refunds`.
+
+**Relancer** : pour rejouer une commande, envoyer un nouveau message dans le chat puis relancer
+`scripts/declencher.sh`.
+
+**Limites (projet de test)**
+
+- Les pauses sont **en mémoire** de l'instance : un déploiement ou l'arrêt de l'instance (après
+  environ 15 min sans requête) les efface. Valider peu après le passage.
+- Le back-office efface ses remboursements à son redémarrage.
+- La réponse n'est pas encore affichée dans le chat : elle est seulement dans le dossier.
+
 ## Déployer
 
 **Chaque push sur `main` est livré par le pipeline Cloud Build** (`cloudbuild.yaml`,

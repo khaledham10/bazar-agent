@@ -3,6 +3,7 @@ attend un conseiller et la réponse du modèle. Les modèles partagés (commande
 dans `modeles/`."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
@@ -93,6 +94,15 @@ class DecisionConseiller(BaseModel):
     commentaire: str = ""
 
 
+class Remboursement(BaseModel):
+    """Remboursement validé par un conseiller, gardé dans le dossier."""
+
+    montant: Decimal
+    rembourse_le: datetime
+    commentaire: str
+    """Celui du conseiller."""
+
+
 class IssuePaiement(BaseModel):
     """Ce que le traitement paiement laisse dans le dossier."""
 
@@ -100,3 +110,5 @@ class IssuePaiement(BaseModel):
     """Réponse de l'agent, ou message fixe si un conseiller doit décider (RG-P13)."""
     demandes: list[Demande] = Field(default_factory=list)
     """Ce qui attend un conseiller."""
+    remboursement: Remboursement | None = None
+    """Rempli quand un conseiller a validé un remboursement."""

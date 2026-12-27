@@ -11,6 +11,7 @@ from agent_reclamation import serveur
 from agent_reclamation.config import Reglages
 from agent_reclamation.traitements.paiement.agent import CasPaiement
 from agent_reclamation.traitements.paiement.graphe import Paiements
+from agent_reclamation.traitements.paiement.modeles import IssuePaiement
 
 from doubles_agent import (
     FICHE,
@@ -73,6 +74,21 @@ def conseiller() -> Iterator[tuple[Paiements, BackOfficeSimule]]:
     serveur.app.dependency_overrides = {}
 
 
+class DossiersSimules:
+    def __init__(self) -> None:
+        self.decisions: dict[str, IssuePaiement] = {}
+
+    def enregistrer_decision(self, numero_commande: str, issue: IssuePaiement) -> None:
+        self.decisions[numero_commande] = issue
+
+
+@pytest.fixture
+def dossiers() -> Iterator[DossiersSimules]:
+    dossiers = DossiersSimules()
+    serveur.app.dependency_overrides[serveur.fournir_dossiers] = lambda: dossiers
+    yield dossiers
+
+
 def mettre_en_pause(paiements: Paiements, bo: BackOfficeSimule) -> str:
     reponse = {
         "texte": "…",
@@ -104,7 +120,7 @@ def test_le_conseiller_voit_les_demandes_en_attente(
 
 
 def test_la_decision_du_conseiller_reprend_le_traitement(
-    conseiller: tuple[Paiements, BackOfficeSimule],
+    conseiller: tuple[Paiements, BackOfficeSimule], dossiers: DossiersSimules
 ) -> None:
     numero = mettre_en_pause(*conseiller)
 
@@ -117,9 +133,38 @@ def test_la_decision_du_conseiller_reprend_le_traitement(
 
 
 def test_une_decision_sans_demande_en_attente_rend_404(
-    conseiller: tuple[Paiements, BackOfficeSimule],
+    conseiller: tuple[Paiements, BackOfficeSimule], dossiers: DossiersSimules
 ) -> None:
     with TestClient(serveur.app) as http:
         reponse = http.post("/demandes/BA-2026-999999/decision", json={"valide": True})
 
     assert reponse.status_code == 404
+
+
+def test_un_remboursement_valide_est_ecrit_dans_le_dossier(
+    conseiller: tuple[Paiements, BackOfficeSimule], dossiers: DossiersSimules
+) -> None:
+    numero = mettre_en_pause(*conseiller)
+
+    with TestClient(serveur.app) as http:
+        http.post(f"/demandes/{numero}/decision", json={"valide": True, "commentaire": "vu"})
+
+    issue = dossiers.decisions[numero]
+    assert issue.demandes == []
+    assert issue.remboursement is not None
+    assert (issue.remboursement.montant, issue.remboursement.commentaire) == (
+        Decimal("535.98"),
+        "vu",
+    )
+
+
+def test_un_refus_ne_laisse_aucun_remboursement_dans_le_dossier(
+    conseiller: tuple[Paiements, BackOfficeSimule], dossiers: DossiersSimules
+) -> None:
+    numero = mettre_en_pause(*conseiller)
+
+    with TestClient(serveur.app) as http:
+        http.post(f"/demandes/{numero}/decision", json={"valide": False})
+
+    issue = dossiers.decisions[numero]
+    assert (issue.demandes, issue.remboursement) == ([], None)

@@ -14,8 +14,8 @@ limites fixées par le code, puis répondre au client.
 | RG-P5 | Un nouveau message du client abandonne la demande en attente : elle n'est plus validable, et l'agent repart du dossier complet. | Le client change d'avis |
 | RG-P6 | La réponse suit la politique en vigueur à la date de la commande, en français. | Question de paiement |
 | RG-P7 | Si une information manque, la réponse la demande et le dossier attend le client. | Relevé à demander |
-| RG-P8 | Avant l'envoi, le montant annoncé et les passages utilisés sont vérifiés, puis les promesses interdites et le ton. | Promesse interdite |
-| RG-P9 | Une réponse refusée est réécrite une fois ; un second refus la transmet à un conseiller. | Promesse interdite, Second refus |
+| RG-P8 | La réponse au client est écrite dans le dossier, sans contrôle avant envoi. | Réponse rangée |
+| RG-P9 | Après la décision du conseiller, le dossier garde le remboursement validé et plus aucune demande. | Remboursement validé, Refus |
 | RG-P10 | Un cas douteux ou hors politique est transmis à un conseiller. | Geste commercial |
 | RG-P11 | Une demande en attente indique la commande, l'action, le montant et le motif. | Demandes à valider |
 | RG-P12 | Si l'écart a changé depuis la demande, rien n'est remboursé et l'agent repart du dossier à jour. | Écart changé pendant l'attente |
@@ -92,17 +92,21 @@ L'agent SHALL répondre à partir de la commande et de la politique, sans citer 
 - **WHEN** le client se dit débité deux fois alors qu'un seul paiement a réussi
 - **THEN** la réponse demande un relevé masqué et le dossier attend le client
 
-### Requirement: Contrôle avant envoi
-Aucune réponse MUST partir sans avoir passé le contrôle du code puis celui d'un second modèle
-(RG-P8, RG-P9).
+### Requirement: Réponse dans le dossier
+La réponse au client et l'issue de la décision du conseiller SHALL être écrites dans le dossier
+de la réclamation (RG-P8, RG-P9).
 
-#### Scenario: Promesse interdite
-- **WHEN** la réponse promet une date d'arrivée de l'argent
-- **THEN** elle n'est pas envoyée et l'agent la réécrit une fois
+#### Scenario: Réponse rangée
+- **WHEN** l'agent a rédigé sa réponse
+- **THEN** elle est écrite dans le dossier, sans contrôle avant envoi
 
-#### Scenario: Second refus
-- **WHEN** la réponse réécrite est refusée
-- **THEN** elle est transmise à un conseiller sans être envoyée
+#### Scenario: Remboursement validé
+- **WHEN** le conseiller valide un remboursement de 120 €
+- **THEN** le dossier garde le montant, la date et le commentaire, et plus aucune demande
+
+#### Scenario: Refus
+- **WHEN** le conseiller refuse la demande
+- **THEN** le dossier ne garde aucun remboursement et plus aucune demande
 
 ### Requirement: Passage à un conseiller
 L'agent SHALL transmettre à un conseiller ce qu'il ne peut pas décider (RG-P10, RG-P14).

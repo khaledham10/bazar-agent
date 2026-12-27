@@ -7,6 +7,7 @@ from google.cloud import firestore
 
 from agent_reclamation.modeles.analyse import Analyse
 from agent_reclamation.modeles.dossier import Dossier
+from agent_reclamation.traitements.paiement.modeles import IssuePaiement
 
 FICHES = "fiches"
 CONSERVATION = timedelta(days=365)
@@ -30,4 +31,10 @@ class DossiersFirestore:
                 "mise_a_jour": maintenant,
                 "expire_at": maintenant + CONSERVATION,
             }
+        )
+
+    def enregistrer_decision(self, numero_commande: str, issue: IssuePaiement) -> None:
+        """Après la décision du conseiller : seul le paiement du dossier change."""
+        self._dossiers.document(numero_commande).update(
+            {"paiement": issue.model_dump(mode="json"), "mise_a_jour": datetime.now(UTC)}
         )
